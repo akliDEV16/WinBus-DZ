@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { BusPosition, LineDelay, Network } from "@/lib/network";
 import { simulatedBuses } from "@/lib/network";
 import type { LiveLineState } from "@/lib/delays";
@@ -19,14 +19,14 @@ export function useLiveNetwork(initialNetwork?: Network | null) {
   const [realBuses, setRealBuses] = useState<BusPosition[]>([]);
   const [tick, setTick] = useState(() => Date.now());
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
-  const offset = useRef(0); // écart entre l'horloge du serveur et celle du téléphone
+  const [offset, setOffset] = useState(0); // écart entre l'horloge du serveur et celle du téléphone
 
   const refresh = useCallback(async () => {
     try {
       const res = await fetch("/api/live", { cache: "no-store" });
       if (!res.ok) return;
       const data = (await res.json()) as LiveResponse;
-      offset.current = data.now - Date.now();
+      setOffset(data.now - Date.now());
       setStates(data.states);
       setRealBuses(data.buses.filter((b) => b.real));
       setUpdatedAt(Date.now());
@@ -62,10 +62,10 @@ export function useLiveNetwork(initialNetwork?: Network | null) {
 
   const buses = useMemo(() => {
     if (!network) return [];
-    const now = tick + offset.current;
+    const now = tick + offset;
     const sim = simulatedBuses(network, delays, now).map((b) => ({ ...b, crowded: Boolean(states[b.lineId]?.crowded) }));
     return [...sim, ...realBuses];
-  }, [network, delays, tick, realBuses, states]);
+  }, [network, delays, tick, offset, realBuses, states]);
 
-  return { network, states, delays, buses, now: tick + offset.current, updatedAt, refresh };
+  return { network, states, delays, buses, now: tick + offset, updatedAt, refresh };
 }
