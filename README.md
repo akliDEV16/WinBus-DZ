@@ -23,7 +23,10 @@
 | **Anti-faux signalements** | Score de confiance, vérification de position, confirmations / contestations des voisins, modération par l'admin. |
 | **Écran d'arrêt + QR code** | Chaque arrêt a un QR code : passages en direct sans rien installer. |
 | **Assistant IA avec de vrais outils** | Le modèle de langage appelle Dijkstra, les horaires et l'état des lignes : il n'invente rien. |
-| **Rapport intelligent** | Pour la Direction des transports : résumé rédigé par l'IA, lu à voix haute, export PDF (avec graphique) et CSV. |
+| **Rapport intelligent** | Pour la Direction des transports : rapport chiffré, puis résumé rédigé par l'IA dans la langue choisie (FR / EN / AR), lu à voix haute, export PDF (avec graphique) et CSV. |
+| **Capteur en gare (IoT)** | Boîtier ESP32 + lecteur RFID (code dans `iot/`) : chaque passage réel de bus mesure le retard et corrige les temps d'arrivée de toute la ligne. |
+| **Conformité loi 18-07** | Consentement explicite, téléchargement et suppression des données, politique de confidentialité, hébergement souverain prévu (transfert à l'étranger soumis à l'ANPDP). |
+| **Carte souveraine** | OpenStreetMap (pas de Google Maps), fond de carte configurable (`NEXT_PUBLIC_TILE_URL`) pour un serveur hébergé en Algérie. |
 
 ## 🧩 Fonctionnalités
 
@@ -77,8 +80,19 @@ L'administration est accessible uniquement par l'adresse secrète définie dans 
 
 Mots de passe chiffrés (bcrypt) · sessions JWT en cookie httpOnly · codes à 6 chiffres hachés (10 min, 5 essais, renvoi après 60 s) · limitation des requêtes · administration invisible (adresse secrète, 404 sinon) + double authentification · droits vérifiés côté serveur sur chaque API · position des voyageurs jamais enregistrée · seul le prénom apparaît publiquement.
 
-## 🌱 Modèle et impact
+## 🌱 Modèle B2G et impact
 
-Service **gratuit** pour les citoyens, sans publicité. Pérennité par des partenariats publics (wilaya, opérateur de transport, université). Feuille de route : pilote à Tizi Ouzou → partenariat avec l'opérateur et la direction des transports → fourgons privés, autres wilayas, données ouvertes.
+**Gratuit pour les citoyens**, sans publicité ni revente de données. **Licence annuelle B2G** pour la wilaya, la direction des transports et les opérateurs : tableau de bord temps réel, rapports intelligents, capteurs en gare, annonces et données.
+Feuille de route : pilote à Tizi Ouzou (chauffeurs volontaires, capteur à la gare de Bouhinoun, ligne universitaire) → convention B2G, hébergement en Algérie, déclaration à l'ANPDP → fourgons privés, autres wilayas, données ouvertes.
+
+## 📡 Capteur en gare (ESP32)
+
+`iot/esp32-capteur-gare/esp32-capteur-gare.ino` : ESP32 + RC522. L'administrateur crée le capteur (page *Capteurs*), copie le jeton dans le code, et le boîtier appelle :
+
+```bash
+curl -X POST https://<site>/api/capteurs/passage \
+  -H "Authorization: Bearer <jeton>" -H "Content-Type: application/json" \
+  -d '{"lineId":"u","tag":"04A1B2C3"}'
+```
 
 > ⚠️ Les lignes, horaires et bus « simulés » sont des **données de démonstration** clairement signalées dans l'interface. Les bus « GPS réel » proviennent du mode chauffeur.
