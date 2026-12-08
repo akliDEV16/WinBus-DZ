@@ -1,26 +1,310 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   Palette WinBus DZ : bleu et blanc (clair) · nuit bleue (sombre)
+   ============================================================ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f4f7ff;
+  --surface: #ffffff;
+  --surface-2: #eef3ff;
+  --fg: #0b1b3a;
+  --muted: #55658a;
+  --border: #d9e3f6;
+  --primary: #1d4ed8;
+  --primary-2: #0891b2;
+  --primary-fg: #ffffff;
+  --accent: #f59e0b;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+  --ring: rgb(29 78 216 / 0.35);
+  --shadow: 0 10px 30px -12px rgb(29 78 216 / 0.25);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #050b1a;
+  --surface: #0b1630;
+  --surface-2: #10203f;
+  --fg: #e8efff;
+  --muted: #93a4c7;
+  --border: #1c2c50;
+  --primary: #3b82f6;
+  --primary-2: #22d3ee;
+  --primary-fg: #ffffff;
+  --accent: #fbbf24;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #f87171;
+  --ring: rgb(59 130 246 / 0.45);
+  --shadow: 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-2: var(--primary-2);
+  --color-primary-fg: var(--primary-fg);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: "Outfit Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+  --font-arabic: "Noto Sans Arabic Variable", "Outfit Variable", system-ui, sans-serif;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[dir="rtl"] body {
+  font-family: var(--font-arabic);
+}
+
+::selection {
+  background: rgb(59 130 246 / 0.3);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Fonds animés ---------- */
+.bg-mesh {
+  background:
+    radial-gradient(60rem 40rem at 10% -10%, rgb(59 130 246 / 0.18), transparent 60%),
+    radial-gradient(50rem 35rem at 110% 10%, rgb(34 211 238 / 0.16), transparent 60%),
+    radial-gradient(40rem 30rem at 50% 120%, rgb(245 158 11 / 0.1), transparent 60%);
+}
+
+.grid-overlay {
+  background-image:
+    linear-gradient(to right, rgb(29 78 216 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(29 78 216 / 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+.dark .grid-overlay {
+  background-image:
+    linear-gradient(to right, rgb(147 197 253 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(147 197 253 / 0.06) 1px, transparent 1px);
+}
+
+.aurora {
+  position: absolute;
+  inset: -20%;
+  background: conic-gradient(from 180deg at 50% 50%, #1d4ed8, #0891b2, #22d3ee, #6366f1, #1d4ed8);
+  filter: blur(90px);
+  opacity: 0.22;
+  animation: spin 28s linear infinite;
+}
+
+.dark .aurora {
+  opacity: 0.28;
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, var(--primary), var(--primary-2) 50%, var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-shimmer {
+  background: linear-gradient(110deg, var(--primary) 35%, var(--primary-2) 50%, var(--primary) 65%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 4s linear infinite;
+}
+
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.animated-border {
+  position: relative;
+  border-radius: 1.5rem;
+  background: var(--surface);
+}
+
+.animated-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--angle), transparent 60%, var(--primary-2), var(--primary), transparent 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: rotate-border 5s linear infinite;
+  pointer-events: none;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+.glass {
+  background: color-mix(in oklab, var(--surface) 78%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Route animée (traits pointillés qui avancent) */
+.route-dash {
+  stroke-dasharray: 10 10;
+  animation: dash 1.2s linear infinite;
+}
+
+/* ---------- Carte Leaflet ---------- */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--surface-2);
+  border-radius: inherit;
+}
+
+.dark .leaflet-tile {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border);
+}
+
+.leaflet-control-attribution {
+  font-size: 10px;
+}
+
+.bus-marker {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+  transition: transform 0.3s;
+}
+
+.bus-marker-real::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 3px solid #22c55e;
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+.stop-marker {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 3px solid var(--primary);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+.stop-marker-alert {
+  border-color: var(--danger);
+  animation: blink 1s ease-in-out infinite;
+}
+
+/* Écran d'arrêt façon panneau lumineux */
+.led {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color: #fbbf24;
+  text-shadow: 0 0 6px rgb(251 191 36 / 0.7);
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+  to { background-position: -250% 0; }
+}
+
+@keyframes rotate-border {
+  to { --angle: 360deg; }
+}
+
+@keyframes dash {
+  to { stroke-dashoffset: -20; }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.7); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@keyframes blink {
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(12deg); }
+  60% { transform: rotate(-8deg); }
+  80% { transform: rotate(5deg); }
+}
+
+/* Les bus glissent d'une position à l'autre (sauf pendant un zoom) */
+.leaflet-marker-pane .leaflet-marker-icon {
+  transition: transform 1s linear;
+}
+.leaflet-zoom-anim .leaflet-marker-pane .leaflet-marker-icon,
+.leaflet-dragging .leaflet-marker-pane .leaflet-marker-icon {
+  transition: none;
 }
