@@ -29,3 +29,8 @@ export function formatMinutes(m: number): string {
   const v = ((Math.round(m) % 1440) + 1440) % 1440;
   return `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
 }
+
+/** Heure actuelle (fonction séparée pour les rendus côté serveur) */
+export function nowMs(): number {
+  return Date.now();
+}

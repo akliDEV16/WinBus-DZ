@@ -25,6 +25,7 @@ export async function Footer() {
             <li><Link className="hover:text-primary" href="/itineraire">{nav("route")}</Link></li>
             <li><Link className="hover:text-primary" href="/lignes">{nav("lines")}</Link></li>
             <li><Link className="hover:text-primary" href="/avis">{nav("reviews")}</Link></li>
+            <li><Link className="hover:text-primary" href="/confidentialite">{nav("privacy")}</Link></li>
           </ul>
         </div>
         <div>

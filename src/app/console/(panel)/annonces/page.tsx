@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { nowMs } from "@/lib/time";
 import { desc } from "drizzle-orm";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Megaphone } from "lucide-react";
@@ -18,6 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminAnnouncements() {
   const t = await getTranslations("admin");
   const format = await getFormatter();
+  const now = nowMs();
   const db = await getDb();
   const { network } = await liveSnapshot();
   const history = await db.select().from(announcements).orderBy(desc(announcements.createdAt)).limit(20);
@@ -36,7 +38,7 @@ export default async function AdminAnnouncements() {
                     const l = network.lines.find((x) => x.id === id);
                     return l ? <LineBadge key={id} code={l.code} color={l.color} /> : null;
                   })}
-                  <span className="ms-auto text-xs text-muted">{format.relativeTime(a.createdAt)}</span>
+                  <span className="ms-auto text-xs text-muted">{format.relativeTime(a.createdAt, now)}</span>
                 </div>
                 <p className="font-semibold">{a.title}</p>
                 <p className="text-sm text-muted">{a.body}</p>

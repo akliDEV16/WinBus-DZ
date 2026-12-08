@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, Mic, MicOff, RotateCcw, Send, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Bot, Mic, MicOff, RotateCcw, Send, Sparkles, Volume2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -22,7 +22,9 @@ export function AssistantChat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [readAloud, setReadAloud] = useState(true);
+  // Mode de réponse : écrite, vocale ou les deux
+  const [mode, setMode] = useState<"text" | "voice" | "both">("both");
+  const readAloud = mode !== "text";
   const [voiceLang, setVoiceLang] = useState(locale);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -71,19 +73,21 @@ export function AssistantChat() {
               <option value="en">EN</option>
             </select>
           </label>
-          <button
-            type="button"
-            onClick={() => {
-              setReadAloud((v) => !v);
-              stopSpeaking();
-            }}
-            className="grid size-9 place-items-center rounded-full hover:bg-surface-2"
-            aria-pressed={readAloud}
-            title={t("readAloud")}
-            aria-label={t("readAloud")}
-          >
-            {readAloud ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
-          </button>
+          <label className="flex items-center gap-1 text-xs text-muted">
+            <span className="sr-only sm:not-sr-only">{t("replyMode")}</span>
+            <select
+              value={mode}
+              onChange={(e) => {
+                setMode(e.target.value as "text" | "voice" | "both");
+                stopSpeaking();
+              }}
+              className="rounded-full border border-border bg-surface px-2 py-1 text-xs"
+            >
+              <option value="both">{t("modeBoth")}</option>
+              <option value="text">{t("modeText")}</option>
+              <option value="voice">{t("modeVoice")}</option>
+            </select>
+          </label>
           <button
             type="button"
             onClick={() => {
@@ -127,7 +131,17 @@ export function AssistantChat() {
                 </span>
               )}
               <div className={cn("max-w-[85%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm", m.role === "user" ? "rounded-se-sm bg-gradient-to-r from-primary to-primary-2 text-white" : "rounded-ss-sm bg-surface-2")}>
-                {m.content}
+                {m.role === "assistant" && mode === "voice" ? (
+                  <details>
+                    <summary className="flex cursor-pointer items-center gap-2 font-semibold text-primary">
+                      <Volume2 className="size-4" aria-hidden />
+                      {t("voiceReply")}
+                    </summary>
+                    <p className="mt-2">{m.content}</p>
+                  </details>
+                ) : (
+                  m.content
+                )}
                 {m.role === "assistant" && (
                   <div className="mt-2 flex items-center gap-2">
                     <button type="button" onClick={() => speak(m.content, voiceFor(m.content, voiceLang))} className="text-xs font-semibold text-primary hover:underline">

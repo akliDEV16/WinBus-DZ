@@ -66,7 +66,8 @@
     "driver": "Mode chauffeur",
     "stopBoard": "Écran d'arrêt",
     "mainMenu": "Navigation principale",
-    "spaceMenu": "Menu de mon espace"
+    "spaceMenu": "Menu de mon espace",
+    "privacy": "Confidentialité"
   },
   "status": {
     "on_time": "À l'heure",
@@ -170,7 +171,10 @@
     "updated": "Mise à jour automatique toutes les 10 secondes",
     "qrHint": "Scannez ce code à l'arrêt pour voir les passages en direct, sans installer d'application.",
     "fullscreen": "Plein écran",
-    "notFound": "Arrêt introuvable."
+    "notFound": "Arrêt introuvable.",
+    "sensorTitle": "Capteur en gare",
+    "sensorPassage": "Ligne {line} détectée à {time} · {delay}",
+    "sensorOnTime": "à l'heure"
   },
   "report": {
     "title": "Signaler un problème",
@@ -244,7 +248,12 @@
     "offline": "Mode sans IA : réponse calculée directement par WinBus.",
     "error": "L'assistant n'a pas pu répondre. Réessayez.",
     "clear": "Nouvelle conversation",
-    "voiceLang": "Langue de la voix"
+    "voiceLang": "Langue de la voix",
+    "replyMode": "Réponse",
+    "modeBoth": "Écrite + vocale",
+    "modeText": "Écrite",
+    "modeVoice": "Vocale",
+    "voiceReply": "Réponse vocale (afficher le texte)"
   },
   "driver": {
     "title": "Mode chauffeur",
@@ -305,7 +314,13 @@
     "passwordChanged": "Mot de passe modifié.",
     "requestDriver": "Demander un compte chauffeur",
     "driverRequested": "Demande envoyée à l'administrateur.",
-    "memberSince": "Membre depuis le {date}"
+    "memberSince": "Membre depuis le {date}",
+    "privacyTitle": "Mes données personnelles",
+    "privacyText": "Conformément à la loi n° 18-07, vous pouvez télécharger toutes vos données ou supprimer définitivement votre compte.",
+    "exportData": "Télécharger mes données",
+    "deleteAccount": "Supprimer mon compte",
+    "confirmDelete": "Oui, supprimer définitivement",
+    "deleted": "Votre compte a été supprimé."
   },
   "auth": {
     "loginTitle": "Connexion",
@@ -349,7 +364,9 @@
     "resetDone": "Mot de passe modifié. Vous pouvez vous connecter.",
     "adminTitle": "Espace d'administration",
     "admin2faTitle": "Double authentification",
-    "admin2faSubtitle": "Un code de sécurité a été envoyé à l'adresse de l'administrateur."
+    "admin2faSubtitle": "Un code de sécurité a été envoyé à l'adresse de l'administrateur.",
+    "consent": "J'accepte que WinBus DZ traite mes données (nom, e-mail, arrêt habituel, signalements) pour fournir le service, conformément à la loi n° 18-07 relative à la protection des données personnelles.",
+    "consentLink": "Lire la politique de confidentialité"
   },
   "errors": {
     "invalid_input": "Vérifiez les informations saisies.",
@@ -485,7 +502,8 @@
       "network": "Réseau",
       "announcements": "Annonces",
       "messages": "Messages",
-      "reviews": "Avis"
+      "reviews": "Avis",
+      "sensors": "Capteurs"
     },
     "logout": "Déconnexion",
     "backToSite": "Voir le site",
@@ -500,7 +518,7 @@
     "alertsTitle": "Alertes du réseau",
     "noAlerts": "Aucune perturbation en cours.",
     "reportTitle": "Rapport intelligent",
-    "reportSubtitle": "Résumé rédigé par l'IA à partir des signalements des 7 derniers jours, pour la Direction des transports.",
+    "reportSubtitle": "Étape 1 : le rapport chiffré des 7 derniers jours. Étape 2 : le résumé rédigé par l'IA, dans la langue de votre choix, pour la Direction des transports.",
     "generate": "Générer le rapport",
     "generating": "Analyse en cours…",
     "listen": "Écouter le résumé",
@@ -610,7 +628,25 @@
       "pending": "En attente",
       "approved": "Publié",
       "rejected": "Rejeté"
-    }
+    },
+    "sensorsTitle": "Capteurs en gare",
+    "sensorsSubtitle": "Boîtiers ESP32 + lecteur RFID : chaque passage réel de bus corrige automatiquement les temps d'arrivée.",
+    "sensorHowTitle": "Comment ça marche ?",
+    "sensorHowText": "Un badge RFID est collé dans chaque bus. À l'arrêt en gare, le lecteur le détecte et envoie la ligne au serveur, qui compare l'heure réelle à l'heure prévue. Un retard mesuré de 2 minutes ou plus devient un signalement certifié (poids maximal) et alerte les voyageurs de la ligne. Le code du boîtier est dans le dossier iot/ du dépôt GitHub.",
+    "sensorLastSeen": "Dernier passage à {date}",
+    "sensorNever": "Aucun passage pour l'instant",
+    "sensorDelay": "Retard simulé : {minutes} min",
+    "sensorSimulate": "Simuler un passage",
+    "sensorSimulated": "Passage enregistré (retard mesuré : {minutes} min).",
+    "sensorOnTime": "à l'heure",
+    "sensorName": "Nom du capteur",
+    "sensorStop": "Arrêt / gare",
+    "sensorAdd": "Ajouter un capteur",
+    "sensorTokenOnce": "Jeton secret du capteur « {name} » : copiez-le maintenant dans le code de l'ESP32, il ne sera plus jamais affiché.",
+    "summaryTitle": "Résumé intelligent",
+    "summaryHint": "Rédigé par l'IA à partir du rapport, lu à voix haute et ajouté au PDF.",
+    "summaryLang": "Langue du résumé",
+    "summaryButton": "Générer le résumé"
   },
   "landing": {
     "badge": "Hackathon WEBLINE · La technologie au service de la société",
@@ -798,18 +834,18 @@
     "roadmap": [
       {
         "when": "Phase 1",
-        "text": "Pilote à Tizi Ouzou avec les chauffeurs volontaires et l'UMMTO."
+        "text": "Pilote à Tizi Ouzou : chauffeurs volontaires, un capteur à la gare de Bouhinoun, ligne universitaire de l'UMMTO."
       },
       {
         "when": "Phase 2",
-        "text": "Partenariat avec l'opérateur de transport urbain et la direction des transports de la wilaya."
+        "text": "Convention B2G avec la wilaya et l'opérateur de transport urbain, hébergement en Algérie, déclaration à l'ANPDP."
       },
       {
         "when": "Phase 3",
-        "text": "Fourgons privés, autres wilayas, données ouvertes pour les chercheurs."
+        "text": "Extension aux fourgons privés et aux autres wilayas, données ouvertes pour les chercheurs."
       }
     ],
-    "modelNote": "Service gratuit pour les citoyens. Pérennité assurée par des partenariats publics (wilaya, opérateurs, université) et non par la publicité.",
+    "modelNote": "Modèle B2G : gratuit pour les citoyens ; licence annuelle pour la wilaya, la direction des transports et les opérateurs (tableau de bord, rapports, capteurs, données). Aucune publicité, aucune revente de données.",
     "faqKicker": "Questions fréquentes",
     "faqTitle": "Vous vous demandez…",
     "faq": [
@@ -846,6 +882,101 @@
     "teamLead": "Une équipe d'étudiants de Tizi Ouzou, pour le hackathon WEBLINE du CSI – UMMTO.",
     "ctaTitle": "Prêt à ne plus attendre pour rien ?",
     "ctaText": "Scannez le QR code pour ouvrir WinBus DZ sur votre téléphone, ou créez votre compte gratuit.",
-    "qrAlt": "QR code vers WinBus DZ"
+    "qrAlt": "QR code vers WinBus DZ",
+    "sensorKicker": "Internet des objets",
+    "sensorTitle": "Un capteur en gare qui voit passer les bus",
+    "sensorText": "Un boîtier ESP32 avec lecteur RFID installé à la gare détecte le badge de chaque bus qui arrive. Le serveur compare l'heure réelle à l'heure prévue : le retard mesuré corrige aussitôt les temps d'arrivée de toute la ligne.",
+    "sensorPoints": [
+      "Coût du boîtier : quelques milliers de dinars",
+      "Signalement certifié : poids maximal dans le modèle de retards",
+      "Alerte automatique des voyageurs de la ligne",
+      "Fonctionne avec les badges RFID déjà utilisés dans les transports"
+    ],
+    "b2gKicker": "Pour les institutions",
+    "b2gTitle": "Une offre B2G pour la wilaya et les opérateurs",
+    "b2gLead": "Les citoyens utilisent WinBus DZ gratuitement. Les institutions disposent d'outils de pilotage du réseau.",
+    "b2g": [
+      {
+        "title": "Tableau de bord en temps réel",
+        "text": "Bus, retards, pannes et affluence de tout le réseau sur un seul écran."
+      },
+      {
+        "title": "Rapports intelligents",
+        "text": "Rapport chiffré puis résumé IA en français, en arabe ou en anglais, exportable en PDF et CSV."
+      },
+      {
+        "title": "Capteurs en gare",
+        "text": "Installation et supervision des boîtiers ESP32 + RFID dans les gares et arrêts principaux."
+      },
+      {
+        "title": "Données et annonces",
+        "text": "Annonces ciblées aux voyageurs, données statistiques pour planifier les lignes."
+      }
+    ],
+    "lawKicker": "Conformité",
+    "lawTitle": "Conçu pour respecter la loi algérienne",
+    "lawLink": "Politique de confidentialité",
+    "law": [
+      {
+        "title": "Loi n° 18-07 et ANPDP",
+        "text": "Consentement explicite, droits d'accès, de rectification et de suppression, déclaration du traitement à l'ANPDP avant la mise en service."
+      },
+      {
+        "title": "Hébergement souverain",
+        "text": "La version institutionnelle est prévue pour être hébergée en Algérie : tout transfert de données à l'étranger exige l'autorisation préalable de l'ANPDP."
+      },
+      {
+        "title": "Carte libre, sans Google Maps",
+        "text": "OpenStreetMap, carte libre et ouverte. Le fond de carte peut être servi depuis un serveur algérien."
+      },
+      {
+        "title": "IA sans données personnelles",
+        "text": "Aucune donnée personnelle n'est envoyée à l'IA. Le modèle peut tourner sur un serveur local (modèle ouvert)."
+      }
+    ],
+    "faqExtra": [
+      {
+        "q": "Utilisez-vous Google Maps ?",
+        "a": "Non. WinBus DZ utilise OpenStreetMap, une carte libre. Le fond de carte est configurable et peut être hébergé sur un serveur en Algérie."
+      },
+      {
+        "q": "Qui finance le service ?",
+        "a": "Les citoyens ne paient rien. Le service est financé par une licence institutionnelle (B2G) : wilaya, direction des transports, opérateurs."
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "subtitle": "Conformément à la loi n° 18-07 du 10 juin 2018, modifiée par la loi n° 25-11 du 24 juillet 2025, relative à la protection des personnes physiques dans le traitement des données à caractère personnel.",
+    "sections": [
+      {
+        "title": "Données collectées",
+        "text": "Compte : nom, adresse e-mail, mot de passe (chiffré), arrêt habituel, langue.\nUtilisation : signalements, lignes suivies, avis, notifications.\nChauffeurs : position GPS du bus uniquement pendant le service.\nLa position des voyageurs n'est jamais enregistrée : elle sert seulement, sur le moment, à trouver l'arrêt le plus proche ou à vérifier un signalement."
+      },
+      {
+        "title": "Finalités et base légale",
+        "text": "Fournir l'information sur les bus, les alertes et l'assistant, et améliorer le réseau grâce aux statistiques. Le traitement repose sur votre consentement explicite, recueilli à l'inscription."
+      },
+      {
+        "title": "Destinataires",
+        "text": "Aucune revente de données. Seuls des prestataires techniques interviennent (hébergement, envoi d'e-mails). Aucune donnée personnelle n'est envoyée au service d'IA : seules vos questions et des statistiques agrégées le sont."
+      },
+      {
+        "title": "Hébergement et transfert",
+        "text": "Le prototype présenté au hackathon est hébergé sur un service en ligne. La version institutionnelle est prévue pour être hébergée en Algérie ; tout transfert de données à l'étranger est soumis à l'autorisation préalable de l'ANPDP."
+      },
+      {
+        "title": "Vos droits",
+        "text": "Vous disposez des droits d'information, d'accès, de rectification, d'opposition et de suppression. Depuis votre profil, vous pouvez télécharger toutes vos données et supprimer votre compte. Pour toute demande : {email}."
+      },
+      {
+        "title": "Sécurité",
+        "text": "Mots de passe chiffrés, sessions sécurisées, codes de vérification à usage unique, administration protégée par double authentification, droits vérifiés sur le serveur."
+      },
+      {
+        "title": "Déclaration",
+        "text": "Avant toute mise en service auprès du public, le traitement sera déclaré à l'Autorité nationale de protection des données à caractère personnel (ANPDP) et un délégué à la protection des données sera désigné."
+      }
+    ]
   }
 }

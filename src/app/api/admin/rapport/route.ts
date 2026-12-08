@@ -11,8 +11,11 @@ export const maxDuration = 30;
 export async function GET(request: Request) {
   const admin = await requireAdmin();
   if (!admin) return fail(403, "forbidden");
-  const locale = safeLocale(new URL(request.url).searchParams.get("locale"));
+  const params = new URL(request.url).searchParams;
+  const locale = safeLocale(params.get("locale"));
   const stats = await computeStats();
+  // Étape 1 : le rapport chiffré seul. Étape 2 (summary=1) : le résumé IA dans la langue choisie
+  if (params.get("summary") !== "1") return ok({ stats, summary: null, source: null });
   let summary = fallbackSummary(stats, locale);
   let source: "ai" | "local" = "local";
   if (aiConfigured()) {

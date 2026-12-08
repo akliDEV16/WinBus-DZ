@@ -5,6 +5,7 @@ import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 import { LINE_SEEDS, STOP_SEEDS } from "../network-data";
 import { DAY, MINUTE, startOfDay } from "../time";
+import { createHash, randomBytes } from "node:crypto";
 
 type Db = LibSQLDatabase<typeof schema>;
 
@@ -179,6 +180,13 @@ export async function seedDemoData(db: Db, force = false) {
     { lineId: "u", stopId: "2000-logements", type: "crowded", source: "demo", userId: pick(), createdAt: now - 9 * MINUTE },
   );
   for (let i = 0; i < rows.length; i += 200) await db.insert(schema.reports).values(rows.slice(i, i + 200));
+
+  // Capteur RFID de démonstration à la gare de Bouhinoun (son jeton n'est jamais affiché)
+  const anySensor = await db.query.sensors.findFirst();
+  if (!anySensor) {
+    const hidden = createHash("sha256").update(randomBytes(24).toString("hex")).digest("hex");
+    await db.insert(schema.sensors).values({ name: "Capteur RFID — Gare multimodale Bouhinoun", stopId: "bouhinoun", tokenHash: hidden, createdAt: now });
+  }
 }
 
 /** Efface puis régénère les données de démonstration (bouton dans l'espace admin) */
@@ -186,6 +194,7 @@ export async function regenerateDemoData(db: Db) {
   const demoUsers = await db.query.users.findMany({ where: eq(schema.users.demo, true), columns: { id: true } });
   const ids = demoUsers.map((u) => u.id);
   await db.delete(schema.reports).where(eq(schema.reports.source, "demo"));
+  await db.delete(schema.reports).where(eq(schema.reports.source, "sensor"));
   if (ids.length) {
     await db.delete(schema.confirmations).where(inArray(schema.confirmations.userId, ids));
     await db.delete(schema.notifications).where(inArray(schema.notifications.userId, ids));
@@ -193,6 +202,7 @@ export async function regenerateDemoData(db: Db) {
     await db.delete(schema.liveBuses).where(inArray(schema.liveBuses.driverId, ids));
     await db.delete(schema.reports).where(inArray(schema.reports.userId, ids));
     await db.delete(schema.reviews).where(inArray(schema.reviews.userId, ids));
+    await db.delete(schema.passages);
     await db.delete(schema.users).where(inArray(schema.users.id, ids));
   }
   await seedDemoData(db, true);

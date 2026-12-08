@@ -308,3 +308,9 @@ html[dir="rtl"] body {
 .leaflet-dragging .leaflet-marker-pane .leaflet-marker-icon {
   transition: none;
 }
+
+/* Sécurité : aucun débordement horizontal sur téléphone */
+html,
+body {
+  overflow-x: clip;
+}

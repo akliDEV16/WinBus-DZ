@@ -20,7 +20,7 @@ const TYPES = [
 ] as const;
 type ReportType = (typeof TYPES)[number]["id"];
 
-export function ReportCenter({ network, initialReports, userId }: { network: Network; initialReports: RecentReport[]; userId: number }) {
+export function ReportCenter({ network, initialReports, userId, initialNow }: { network: Network; initialReports: RecentReport[]; userId: number; initialNow: number }) {
   const t = useTranslations("report");
   const tr = useTranslations("reportTypes");
   const te = useTranslations("errors");
@@ -34,13 +34,17 @@ export function ReportCenter({ network, initialReports, userId }: { network: Net
   const [checkGeo, setCheckGeo] = useState(true);
   const [loading, setLoading] = useState(false);
   const [reports, setReports] = useState(initialReports);
+  const [now, setNow] = useState(initialNow);
   const [voiceText, setVoiceText] = useState<string | null>(null);
   const [source, setSource] = useState<"app" | "voice">("app");
   const line = network.lines.find((l) => l.id === lineId);
 
   const reload = useCallback(async () => {
     const res = await api<{ reports: RecentReport[] }>("/api/signalements");
-    if (res.ok) setReports(res.data.reports);
+    if (res.ok) {
+      setReports(res.data.reports);
+      setNow(Date.now());
+    }
   }, []);
 
   useEffect(() => {
@@ -211,7 +215,7 @@ export function ReportCenter({ network, initialReports, userId }: { network: Net
                     {tr(r.type)}
                     {r.delayMinutes ? <span className="text-warning"> +{r.delayMinutes} min</span> : null}
                   </p>
-                  <span className="ms-auto text-xs text-muted">{format.relativeTime(r.createdAt)}</span>
+                  <span className="ms-auto text-xs text-muted">{format.relativeTime(r.createdAt, now)}</span>
                 </div>
                 <p className="mt-1 text-xs text-muted">
                   {s ? stopName(s, locale) : "—"}

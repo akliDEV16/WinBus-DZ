@@ -2,7 +2,7 @@
 
 import { ArrowRight, Map as MapIcon, Play, Radio } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { LiveMap } from "@/components/map/map-loader";
@@ -14,6 +14,9 @@ import { CountUp } from "./count-up";
 export function Hero({ network, reportsToday, loggedIn }: { network: Network; reportsToday: number; loggedIn: boolean }) {
   const t = useTranslations("landing");
   const words = t.raw("heroWords") as string[];
+  const locale = useLocale();
+  // Ponctuation de la question selon la langue : « ? » en français, « ? » collé en anglais, « ؟ » en arabe
+  const question = locale === "ar" ? "؟" : locale === "en" ? "?" : "\u00a0?";
   const [index, setIndex] = useState(0);
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -61,7 +64,8 @@ export function Hero({ network, reportsToday, loggedIn }: { network: Network; re
           <div className="mt-3 h-10 overflow-hidden text-2xl font-bold sm:text-3xl" aria-live="polite">
             <AnimatePresence mode="wait">
               <motion.span key={index} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -40, opacity: 0 }} transition={{ duration: 0.35 }} className="inline-block text-accent">
-                {words[index]} ?
+                {words[index]}
+                {question}
               </motion.span>
             </AnimatePresence>
           </div>

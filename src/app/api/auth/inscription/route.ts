@@ -17,6 +17,8 @@ const schema = z.object({
   homeStopId: z.string().max(60).optional().nullable(),
   wantsDriver: z.boolean().optional(),
   locale: z.string().optional(),
+  // Consentement explicite exigé par la loi 18-07 (modifiée par la loi 25-11)
+  consent: z.literal(true),
 });
 
 /** Inscription : crée le compte puis envoie le code de vérification par e-mail */
@@ -40,6 +42,7 @@ export async function POST(request: Request) {
     wantsDriver: Boolean(body.wantsDriver),
     locale,
     status: "email_pending" as const,
+    consentAt: Date.now(),
     createdAt: Date.now(),
   };
   if (existing) await db.update(users).set(values).where(eq(users.id, existing.id));

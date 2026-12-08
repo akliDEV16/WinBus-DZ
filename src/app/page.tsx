@@ -22,12 +22,19 @@ import {
   ShieldCheck,
   Siren,
   SteeringWheel,
-  Sun,
   TrendingDown,
   UserCheck,
   Users,
   Briefcase,
   Accessibility,
+  Cpu,
+  Building2,
+  Scale,
+  Server,
+  Globe2,
+  Radio,
+  LayoutDashboard,
+  Database,
 } from "lucide-react";
 import { Hero } from "@/components/home/hero";
 import { GuidedDemo } from "@/components/home/guided-demo";
@@ -90,8 +97,13 @@ export default async function HomePage() {
   const audiences = t.raw("audiences") as Item[];
   const impact = t.raw("impact") as Item[];
   const roadmap = t.raw("roadmap") as { when: string; text: string }[];
-  const faq = t.raw("faq") as { q: string; a: string }[];
+  const faq = [...(t.raw("faq") as { q: string; a: string }[]), ...(t.raw("faqExtra") as { q: string; a: string }[])];
   const gpsPoints = t.raw("gpsPoints") as string[];
+  const sensorPoints = t.raw("sensorPoints") as string[];
+  const b2g = t.raw("b2g") as Item[];
+  const law = t.raw("law") as Item[];
+  const b2gIcons = [LayoutDashboard, FileText, Cpu, Database];
+  const lawIcons = [Scale, Server, Globe2, BrainCircuit];
   const problemIcons = [Clock, AlertTriangle, Route, BarChart3];
   const stepIcons = [MapIcon, Route, Siren];
   const aiIcons = [BrainCircuit, Mic, Siren, FileText];
@@ -179,7 +191,7 @@ export default async function HomePage() {
             </ul>
           </Reveal>
           <Reveal delay={0.15}>
-            <div className="relative mx-auto aspect-square max-w-sm">
+            <div className="relative mx-auto aspect-square max-w-sm overflow-hidden rounded-full">
               <div className="absolute inset-0 animate-[spin_18s_linear_infinite] rounded-full border-2 border-dashed border-primary/30" aria-hidden />
               <div className="absolute inset-10 animate-[spin_12s_linear_infinite_reverse] rounded-full border-2 border-dashed border-primary-2/40" aria-hidden />
               <div className="absolute inset-0 grid place-items-center">
@@ -192,6 +204,47 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
+          </Reveal>
+        </div>
+      </Section>
+
+      {/* Innovation : capteur en gare (IoT) */}
+      <Section kicker={t("sensorKicker")} title={t("sensorTitle")}>
+        <div className="grid items-center gap-8 lg:grid-cols-2">
+          <Reveal className="order-2 lg:order-1">
+            <div className="relative mx-auto max-w-sm rounded-[2rem] border border-border bg-surface p-6 shadow-xl">
+              <div className="flex items-center gap-3">
+                <span className="grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-primary to-primary-2 text-white">
+                  <Cpu className="size-7" aria-hidden />
+                </span>
+                <div>
+                  <p className="font-bold">ESP32 + RFID</p>
+                  <p className="text-xs text-muted">Gare multimodale Bouhinoun</p>
+                </div>
+                <span className="ms-auto flex items-center gap-1 text-xs font-semibold text-success">
+                  <Radio className="size-4 animate-pulse" aria-hidden />
+                  ON
+                </span>
+              </div>
+              <div className="mt-5 space-y-2 font-mono text-xs" dir="ltr">
+                <p className="rounded-lg bg-surface-2 px-3 py-2">📡 BUS U · badge 04A1B2C3</p>
+                <p className="rounded-lg bg-surface-2 px-3 py-2">⏱ +6 min → ETA corrigé</p>
+                <p className="rounded-lg bg-success/10 px-3 py-2 text-success">✓ 200 OK · voyageurs prévenus</p>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={0.1} className="order-1 lg:order-2">
+            <p className="text-lg text-muted">{t("sensorText")}</p>
+            <ul className="mt-6 space-y-3">
+              {sensorPoints.map((p) => (
+                <li key={p} className="flex items-start gap-3">
+                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-primary/12 text-primary">
+                    <Check className="size-4" aria-hidden />
+                  </span>
+                  {p}
+                </li>
+              ))}
+            </ul>
           </Reveal>
         </div>
       </Section>
@@ -262,6 +315,58 @@ export default async function HomePage() {
         </div>
       </Section>
 
+      {/* Offre institutions (B2G) */}
+      <Section kicker={t("b2gKicker")} title={t("b2gTitle")} lead={t("b2gLead")}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {b2g.map((a, i) => {
+            const Icon = b2gIcons[i];
+            return (
+              <Reveal key={a.title} delay={i * 0.08}>
+                <div className="animated-border h-full p-5">
+                  <span className="mb-3 grid size-11 place-items-center rounded-2xl bg-primary/10 text-primary">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <h3 className="font-bold">{a.title}</h3>
+                  <p className="mt-1 text-sm text-muted">{a.text}</p>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
+        <Reveal delay={0.2}>
+          <p className="mx-auto mt-6 flex max-w-3xl items-start gap-3 rounded-2xl bg-primary/8 p-4 text-sm">
+            <Building2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+            {t("modelNote")}
+          </p>
+        </Reveal>
+      </Section>
+
+      {/* Conformité à la loi algérienne */}
+      <Section kicker={t("lawKicker")} title={t("lawTitle")}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {law.map((a, i) => {
+            const Icon = lawIcons[i];
+            return (
+              <Reveal key={a.title} delay={i * 0.08}>
+                <div className="card h-full p-5">
+                  <span className="mb-3 grid size-11 place-items-center rounded-2xl bg-success/12 text-success">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <h3 className="font-bold">{a.title}</h3>
+                  <p className="mt-1 text-sm text-muted">{a.text}</p>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
+        <p className="mt-6 text-center">
+          <Link href="/confidentialite" className={buttonClasses("outline")}>
+            <ShieldCheck className="size-4" aria-hidden />
+            {t("lawLink")}
+          </Link>
+        </p>
+      </Section>
+
       {/* Impact et feuille de route */}
       <Section kicker={t("impactKicker")} title={t("impactTitle")}>
         <div className="grid gap-6 lg:grid-cols-2">
@@ -295,10 +400,6 @@ export default async function HomePage() {
                   </div>
                 </li>
               ))}
-              <li className="rounded-2xl bg-primary/8 p-4 text-sm">
-                <Sun className="mb-1 size-4 text-accent" aria-hidden />
-                {t("modelNote")}
-              </li>
             </ol>
           </Reveal>
         </div>

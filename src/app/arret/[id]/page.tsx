@@ -5,7 +5,7 @@ import QRCode from "qrcode";
 import { MonitorPlay } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { StopBoard } from "@/components/network/stop-board";
-import { liveSnapshot } from "@/lib/data";
+import { liveSnapshot, recentPassages } from "@/lib/data";
 import { arrivalsAtStop, stopName } from "@/lib/network";
 import { appUrl } from "@/lib/mail";
 
@@ -30,7 +30,7 @@ export default async function StopPage({ params }: PageProps<"/arret/[id]">) {
   return (
     <div className="mx-auto max-w-6xl px-3 py-6 sm:px-6">
       <PageHeader title={stopName(stop, await getLocale())} subtitle={t("qrHint")} icon={<MonitorPlay className="size-5" />} />
-      <StopBoard stop={stop} network={snap.network} initial={arrivals} initialNow={snap.now} qr={qr} />
+      <StopBoard stop={stop} network={snap.network} initial={arrivals} initialNow={snap.now} qr={qr} initialPassages={await recentPassages(id)} />
     </div>
   );
 }

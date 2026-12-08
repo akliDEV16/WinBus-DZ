@@ -66,7 +66,8 @@
     "driver": "Driver mode",
     "stopBoard": "Stop board",
     "mainMenu": "Main navigation",
-    "spaceMenu": "My space menu"
+    "spaceMenu": "My space menu",
+    "privacy": "Privacy"
   },
   "status": {
     "on_time": "On time",
@@ -170,7 +171,10 @@
     "updated": "Updates automatically every 10 seconds",
     "qrHint": "Scan this code at the stop to see live arrivals, without installing any app.",
     "fullscreen": "Full screen",
-    "notFound": "Stop not found."
+    "notFound": "Stop not found.",
+    "sensorTitle": "Station sensor",
+    "sensorPassage": "Line {line} detected at {time} · {delay}",
+    "sensorOnTime": "on time"
   },
   "report": {
     "title": "Report a problem",
@@ -244,7 +248,12 @@
     "offline": "AI-free mode: answer computed directly by WinBus.",
     "error": "The assistant could not answer. Please try again.",
     "clear": "New conversation",
-    "voiceLang": "Voice language"
+    "voiceLang": "Voice language",
+    "replyMode": "Reply",
+    "modeBoth": "Text + voice",
+    "modeText": "Text",
+    "modeVoice": "Voice",
+    "voiceReply": "Voice reply (show the text)"
   },
   "driver": {
     "title": "Driver mode",
@@ -305,7 +314,13 @@
     "passwordChanged": "Password changed.",
     "requestDriver": "Request a driver account",
     "driverRequested": "Request sent to the administrator.",
-    "memberSince": "Member since {date}"
+    "memberSince": "Member since {date}",
+    "privacyTitle": "My personal data",
+    "privacyText": "In accordance with Law No. 18-07, you can download all your data or permanently delete your account.",
+    "exportData": "Download my data",
+    "deleteAccount": "Delete my account",
+    "confirmDelete": "Yes, delete permanently",
+    "deleted": "Your account has been deleted."
   },
   "auth": {
     "loginTitle": "Log in",
@@ -349,7 +364,9 @@
     "resetDone": "Password changed. You can now log in.",
     "adminTitle": "Administration",
     "admin2faTitle": "Two-factor authentication",
-    "admin2faSubtitle": "A security code has been sent to the administrator's address."
+    "admin2faSubtitle": "A security code has been sent to the administrator's address.",
+    "consent": "I agree that WinBus DZ processes my data (name, email, usual stop, reports) to provide the service, in accordance with Law No. 18-07 on personal data protection.",
+    "consentLink": "Read the privacy policy"
   },
   "errors": {
     "invalid_input": "Please check the information entered.",
@@ -485,7 +502,8 @@
       "network": "Network",
       "announcements": "Announcements",
       "messages": "Messages",
-      "reviews": "Reviews"
+      "reviews": "Reviews",
+      "sensors": "Sensors"
     },
     "logout": "Log out",
     "backToSite": "View the site",
@@ -500,7 +518,7 @@
     "alertsTitle": "Network alerts",
     "noAlerts": "No ongoing disruption.",
     "reportTitle": "Smart report",
-    "reportSubtitle": "Summary written by AI from the last 7 days of reports, for the transport department.",
+    "reportSubtitle": "Step 1: the figures report for the last 7 days. Step 2: the AI-written summary, in the language of your choice, for the transport department.",
     "generate": "Generate the report",
     "generating": "Analysing…",
     "listen": "Listen to the summary",
@@ -610,13 +628,37 @@
       "pending": "Pending",
       "approved": "Published",
       "rejected": "Rejected"
-    }
+    },
+    "sensorsTitle": "Station sensors",
+    "sensorsSubtitle": "ESP32 boxes + RFID reader: each real bus passage automatically corrects arrival times.",
+    "sensorHowTitle": "How does it work?",
+    "sensorHowText": "An RFID tag is stuck in each bus. When it stops at the station, the reader detects it and sends the line to the server, which compares the real time with the scheduled time. A measured delay of 2 minutes or more becomes a certified report (maximum weight) and alerts the line's passengers. The box's code is in the iot/ folder of the GitHub repository.",
+    "sensorLastSeen": "Last passage at {date}",
+    "sensorNever": "No passage yet",
+    "sensorDelay": "Simulated delay: {minutes} min",
+    "sensorSimulate": "Simulate a passage",
+    "sensorSimulated": "Passage recorded (measured delay: {minutes} min).",
+    "sensorOnTime": "on time",
+    "sensorName": "Sensor name",
+    "sensorStop": "Stop / station",
+    "sensorAdd": "Add a sensor",
+    "sensorTokenOnce": "Secret token of sensor \"{name}\": copy it now into the ESP32 code, it will never be shown again.",
+    "summaryTitle": "Smart summary",
+    "summaryHint": "Written by AI from the report, read aloud and added to the PDF.",
+    "summaryLang": "Summary language",
+    "summaryButton": "Generate the summary"
   },
   "landing": {
     "badge": "WEBLINE Hackathon · Technology serving society",
     "heroTitle1": "Your bus,",
     "heroTitle2": "live.",
-    "heroWords": ["on time", "late", "crowded", "3 minutes away", "broken down"],
+    "heroWords": [
+      "on time",
+      "late",
+      "crowded",
+      "3 minutes away",
+      "broken down"
+    ],
     "heroLead": "Has the bus already gone? How long will I wait? Which line should I take? WinBus DZ answers in real time, for all of Tizi Ouzou, in writing or by voice.",
     "ctaMap": "See buses live",
     "ctaSignup": "Create my free account",
@@ -633,45 +675,107 @@
     "problemTitle": "Waiting for a bus without knowing anything",
     "problemLead": "Every day in Tizi Ouzou, students, workers and elderly people wait at the stop with no information at all.",
     "problems": [
-      { "title": "No timetable at the stop", "text": "No way to know whether the bus has just left or is arriving in 2 minutes." },
-      { "title": "Invisible delays and breakdowns", "text": "When a bus breaks down, nobody is told: people wait for nothing." },
-      { "title": "Complicated routes", "text": "Which line, where to change? Newcomers and students get lost." },
-      { "title": "No feedback to decision-makers", "text": "The transport department doesn't know where and when passengers suffer most." }
+      {
+        "title": "No timetable at the stop",
+        "text": "No way to know whether the bus has just left or is arriving in 2 minutes."
+      },
+      {
+        "title": "Invisible delays and breakdowns",
+        "text": "When a bus breaks down, nobody is told: people wait for nothing."
+      },
+      {
+        "title": "Complicated routes",
+        "text": "Which line, where to change? Newcomers and students get lost."
+      },
+      {
+        "title": "No feedback to decision-makers",
+        "text": "The transport department doesn't know where and when passengers suffer most."
+      }
     ],
     "solutionKicker": "The solution",
     "solutionTitle": "See, plan, warn",
     "steps": [
-      { "title": "I see my bus", "text": "Live map of every line, next arrivals at each stop, stop board accessible by QR code." },
-      { "title": "I plan my trip", "text": "Dijkstra's algorithm computes the fastest trip, transfers and walking included, delays included." },
-      { "title": "I warn the others", "text": "A report (delay, crowded bus, breakdown) instantly alerts every passenger of the line." }
+      {
+        "title": "I see my bus",
+        "text": "Live map of every line, next arrivals at each stop, stop board accessible by QR code."
+      },
+      {
+        "title": "I plan my trip",
+        "text": "Dijkstra's algorithm computes the fastest trip, transfers and walking included, delays included."
+      },
+      {
+        "title": "I warn the others",
+        "text": "A report (delay, crowded bus, breakdown) instantly alerts every passenger of the line."
+      }
     ],
     "gpsKicker": "The innovation",
     "gpsTitle": "The driver's phone becomes the bus's GPS",
     "gpsText": "No need to buy GPS trackers: the driver or conductor turns on driver mode, and the bus appears in real time on every passenger's map. Cost: 0 DA.",
-    "gpsPoints": ["Driver accounts approved by the administrator", "Position sent every 5 seconds", "\"Real GPS\" buses distinguished from simulated buses", "Breakdown report in one tap"],
+    "gpsPoints": [
+      "Driver accounts approved by the administrator",
+      "Position sent every 5 seconds",
+      "\"Real GPS\" buses distinguished from simulated buses",
+      "Breakdown report in one tap"
+    ],
     "aiKicker": "Artificial intelligence",
     "aiTitle": "Useful AI, not decoration",
     "ai": [
-      { "title": "Delay forecasting", "text": "The model learns, line by line and hour by hour, the probability and length of delays from reports." },
-      { "title": "Voice assistant in Darija", "text": "\"Kifach nrouh l'hôpital?\" The assistant calls Dijkstra and live timetables, then answers aloud." },
-      { "title": "Voice reporting", "text": "Say \"line U is 10 minutes late\": the report is filled in automatically." },
-      { "title": "Smart report", "text": "For the transport department: AI-written summary, read aloud, exportable as PDF and CSV." }
+      {
+        "title": "Delay forecasting",
+        "text": "The model learns, line by line and hour by hour, the probability and length of delays from reports."
+      },
+      {
+        "title": "Voice assistant in Darija",
+        "text": "\"Kifach nrouh l'hôpital?\" The assistant calls Dijkstra and live timetables, then answers aloud."
+      },
+      {
+        "title": "Voice reporting",
+        "text": "Say \"line U is 10 minutes late\": the report is filled in automatically."
+      },
+      {
+        "title": "Smart report",
+        "text": "For the transport department: AI-written summary, read aloud, exportable as PDF and CSV."
+      }
     ],
     "trustKicker": "Trust",
     "trustTitle": "Reliable data, respected privacy",
     "trust": [
-      { "title": "Anti fake reports", "text": "Trust score, location check, confirmations and disputes from neighbours, moderation." },
-      { "title": "Verified accounts", "text": "6-digit code by email and account approval by the administrator." },
-      { "title": "Protected administration", "text": "Secret address, two-factor authentication by email, rights checked on the server." },
-      { "title": "Privacy", "text": "Passengers' locations are never stored. Encrypted passwords. No data sold." }
+      {
+        "title": "Anti fake reports",
+        "text": "Trust score, location check, confirmations and disputes from neighbours, moderation."
+      },
+      {
+        "title": "Verified accounts",
+        "text": "6-digit code by email and account approval by the administrator."
+      },
+      {
+        "title": "Protected administration",
+        "text": "Secret address, two-factor authentication by email, rights checked on the server."
+      },
+      {
+        "title": "Privacy",
+        "text": "Passengers' locations are never stored. Encrypted passwords. No data sold."
+      }
     ],
     "forKicker": "For whom?",
     "forTitle": "For everyone who takes the bus",
     "audiences": [
-      { "title": "UMMTO students", "text": "University line Hasnaoua – Oued Aïssi – Bastos, class hours, crowded buses reported." },
-      { "title": "Workers", "text": "The fastest trip in the morning, instant alert in case of delay on my line." },
-      { "title": "Elderly people", "text": "Everything works by voice, in Darija, Arabic or French. Big buttons, dark mode." },
-      { "title": "Drivers and operators", "text": "Driver mode, announcements to passengers, report to improve the service." }
+      {
+        "title": "UMMTO students",
+        "text": "University line Hasnaoua – Oued Aïssi – Bastos, class hours, crowded buses reported."
+      },
+      {
+        "title": "Workers",
+        "text": "The fastest trip in the morning, instant alert in case of delay on my line."
+      },
+      {
+        "title": "Elderly people",
+        "text": "Everything works by voice, in Darija, Arabic or French. Big buttons, dark mode."
+      },
+      {
+        "title": "Drivers and operators",
+        "text": "Driver mode, announcements to passengers, report to improve the service."
+      }
     ],
     "demoKicker": "Guided demo",
     "demoTitle": "Discover WinBus DZ in 2 minutes",
@@ -680,35 +784,95 @@
     "pause": "Pause",
     "tryIt": "Try it now",
     "chapters": [
-      { "title": "The live map", "text": "Open the map: all the lines of Tizi Ouzou appear, and buses move in real time. Tap a stop to see the next arrivals, with delays reported by passengers or predicted by artificial intelligence.", "href": "/carte" },
-      { "title": "Smart routing", "text": "Choose your departure and destination. Dijkstra's algorithm computes the fastest trip, with transfers, walking and the time of the next bus.", "href": "/itineraire?depart=bastos&arrivee=redjaouna" },
-      { "title": "Reporting", "text": "A bus late, crowded or broken down? Report it in two taps, or simply by voice. The line's passengers are warned immediately.", "href": "/espace/signaler" },
-      { "title": "The voice assistant", "text": "Ask your question aloud, even in Darija. The assistant computes the route and answers you aloud.", "href": "/espace/assistant" },
-      { "title": "Driver mode", "text": "The driver turns on driver mode: the GPS of their phone shows the real bus on every passenger's map.", "href": "/espace/chauffeur" },
-      { "title": "The stop board and QR code", "text": "Each stop has its QR code. One scan is enough to see live arrivals, without installing anything.", "href": "/arret/bastos" }
+      {
+        "title": "The live map",
+        "text": "Open the map: all the lines of Tizi Ouzou appear, and buses move in real time. Tap a stop to see the next arrivals, with delays reported by passengers or predicted by artificial intelligence.",
+        "href": "/carte"
+      },
+      {
+        "title": "Smart routing",
+        "text": "Choose your departure and destination. Dijkstra's algorithm computes the fastest trip, with transfers, walking and the time of the next bus.",
+        "href": "/itineraire?depart=bastos&arrivee=redjaouna"
+      },
+      {
+        "title": "Reporting",
+        "text": "A bus late, crowded or broken down? Report it in two taps, or simply by voice. The line's passengers are warned immediately.",
+        "href": "/espace/signaler"
+      },
+      {
+        "title": "The voice assistant",
+        "text": "Ask your question aloud, even in Darija. The assistant computes the route and answers you aloud.",
+        "href": "/espace/assistant"
+      },
+      {
+        "title": "Driver mode",
+        "text": "The driver turns on driver mode: the GPS of their phone shows the real bus on every passenger's map.",
+        "href": "/espace/chauffeur"
+      },
+      {
+        "title": "The stop board and QR code",
+        "text": "Each stop has its QR code. One scan is enough to see live arrivals, without installing anything.",
+        "href": "/arret/bastos"
+      }
     ],
     "impactKicker": "Impact and next steps",
     "impactTitle": "Tizi Ouzou today, all of Algeria tomorrow",
     "impact": [
-      { "title": "Less useless waiting", "text": "Passengers leave at the right time instead of waiting at the stop." },
-      { "title": "Data-driven decisions", "text": "The report shows where and when to add buses." },
-      { "title": "A clearer public service", "text": "Free information, accessible to everyone, even without a recent smartphone (QR and stop board)." }
+      {
+        "title": "Less useless waiting",
+        "text": "Passengers leave at the right time instead of waiting at the stop."
+      },
+      {
+        "title": "Data-driven decisions",
+        "text": "The report shows where and when to add buses."
+      },
+      {
+        "title": "A clearer public service",
+        "text": "Free information, accessible to everyone, even without a recent smartphone (QR and stop board)."
+      }
     ],
     "roadmap": [
-      { "when": "Phase 1", "text": "Pilot in Tizi Ouzou with volunteer drivers and UMMTO." },
-      { "when": "Phase 2", "text": "Partnership with the urban transport operator and the wilaya's transport department." },
-      { "when": "Phase 3", "text": "Private minibuses, other wilayas, open data for researchers." }
+      {
+        "when": "Phase 1",
+        "text": "Pilot in Tizi Ouzou: volunteer drivers, one sensor at Bouhinoun station, UMMTO university line."
+      },
+      {
+        "when": "Phase 2",
+        "text": "B2G agreement with the wilaya and the urban transport operator, hosting in Algeria, declaration to the ANPDP."
+      },
+      {
+        "when": "Phase 3",
+        "text": "Extension to private minibuses and other wilayas, open data for researchers."
+      }
     ],
-    "modelNote": "Free service for citizens. Sustainability ensured by public partnerships (wilaya, operators, university), not by advertising.",
+    "modelNote": "B2G model: free for citizens; annual licence for the wilaya, the transport department and operators (dashboard, reports, sensors, data). No advertising, no data sold.",
     "faqKicker": "Frequently asked questions",
     "faqTitle": "You may be wondering…",
     "faq": [
-      { "q": "Are the buses on the map real?", "a": "Buses marked \"Real GPS\" are sent live by drivers' phones. The others are simulated from demo timetables and clearly labelled as such." },
-      { "q": "Is it free?", "a": "Yes, completely free for passengers, with no advertising." },
-      { "q": "Do I need an account?", "a": "Not for the map, routes, lines and stop boards. A verified account is needed to report, follow a line and receive alerts." },
-      { "q": "How do you prevent fake reports?", "a": "Approved accounts, trust score, location check, votes from other passengers and moderation by the administrator." },
-      { "q": "Is my location stored?", "a": "No. It is only used, at that moment, to find the nearest stop or to verify a report." },
-      { "q": "Does it work offline?", "a": "The app installs on your phone and shows the last information viewed even without network." }
+      {
+        "q": "Are the buses on the map real?",
+        "a": "Buses marked \"Real GPS\" are sent live by drivers' phones. The others are simulated from demo timetables and clearly labelled as such."
+      },
+      {
+        "q": "Is it free?",
+        "a": "Yes, completely free for passengers, with no advertising."
+      },
+      {
+        "q": "Do I need an account?",
+        "a": "Not for the map, routes, lines and stop boards. A verified account is needed to report, follow a line and receive alerts."
+      },
+      {
+        "q": "How do you prevent fake reports?",
+        "a": "Approved accounts, trust score, location check, votes from other passengers and moderation by the administrator."
+      },
+      {
+        "q": "Is my location stored?",
+        "a": "No. It is only used, at that moment, to find the nearest stop or to verify a report."
+      },
+      {
+        "q": "Does it work offline?",
+        "a": "The app installs on your phone and shows the last information viewed even without network."
+      }
     ],
     "reviewsTitle": "They use WinBus DZ",
     "reviewsEmpty": "Passengers' first reviews will appear here after moderation.",
@@ -718,6 +882,101 @@
     "teamLead": "A team of students from Tizi Ouzou, for the CSI – UMMTO WEBLINE hackathon.",
     "ctaTitle": "Ready to stop waiting for nothing?",
     "ctaText": "Scan the QR code to open WinBus DZ on your phone, or create your free account.",
-    "qrAlt": "QR code to WinBus DZ"
+    "qrAlt": "QR code to WinBus DZ",
+    "sensorKicker": "Internet of Things",
+    "sensorTitle": "A station sensor that sees buses go by",
+    "sensorText": "An ESP32 box with an RFID reader installed at the station detects the tag of every arriving bus. The server compares the real time with the scheduled time: the measured delay immediately corrects the arrival times of the whole line.",
+    "sensorPoints": [
+      "Box cost: a few thousand dinars",
+      "Certified report: maximum weight in the delay model",
+      "Automatic alert to the line's passengers",
+      "Works with the RFID tags already used in transport"
+    ],
+    "b2gKicker": "For institutions",
+    "b2gTitle": "A B2G offer for the wilaya and operators",
+    "b2gLead": "Citizens use WinBus DZ for free. Institutions get tools to manage the network.",
+    "b2g": [
+      {
+        "title": "Real-time dashboard",
+        "text": "Buses, delays, breakdowns and crowding across the whole network on a single screen."
+      },
+      {
+        "title": "Smart reports",
+        "text": "Figures report, then AI summary in French, Arabic or English, exportable as PDF and CSV."
+      },
+      {
+        "title": "Station sensors",
+        "text": "Installation and monitoring of ESP32 + RFID boxes in the main stations and stops."
+      },
+      {
+        "title": "Data and announcements",
+        "text": "Targeted announcements to passengers, statistics to plan the lines."
+      }
+    ],
+    "lawKicker": "Compliance",
+    "lawTitle": "Designed to comply with Algerian law",
+    "lawLink": "Privacy policy",
+    "law": [
+      {
+        "title": "Law No. 18-07 and ANPDP",
+        "text": "Explicit consent, rights of access, rectification and deletion, declaration of the processing to the ANPDP before going live."
+      },
+      {
+        "title": "Sovereign hosting",
+        "text": "The institutional version is planned to be hosted in Algeria: any transfer of data abroad requires the prior authorisation of the ANPDP."
+      },
+      {
+        "title": "Open map, no Google Maps",
+        "text": "OpenStreetMap, a free and open map. The map tiles can be served from an Algerian server."
+      },
+      {
+        "title": "AI without personal data",
+        "text": "No personal data is sent to the AI. The model can run on a local server (open model)."
+      }
+    ],
+    "faqExtra": [
+      {
+        "q": "Do you use Google Maps?",
+        "a": "No. WinBus DZ uses OpenStreetMap, a free map. The map tiles are configurable and can be hosted on a server in Algeria."
+      },
+      {
+        "q": "Who funds the service?",
+        "a": "Citizens pay nothing. The service is funded by an institutional licence (B2G): wilaya, transport department, operators."
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "subtitle": "In accordance with Law No. 18-07 of 10 June 2018, amended by Law No. 25-11 of 24 July 2025, on the protection of natural persons in the processing of personal data.",
+    "sections": [
+      {
+        "title": "Data collected",
+        "text": "Account: name, email address, password (encrypted), usual stop, language.\nUsage: reports, followed lines, reviews, notifications.\nDrivers: bus GPS position only during service.\nPassengers' locations are never stored: they are only used, at that moment, to find the nearest stop or verify a report."
+      },
+      {
+        "title": "Purposes and legal basis",
+        "text": "Provide bus information, alerts and the assistant, and improve the network through statistics. Processing is based on your explicit consent, collected at registration."
+      },
+      {
+        "title": "Recipients",
+        "text": "No data is sold. Only technical providers are involved (hosting, email sending). No personal data is sent to the AI service: only your questions and aggregated statistics."
+      },
+      {
+        "title": "Hosting and transfer",
+        "text": "The prototype presented at the hackathon is hosted on an online service. The institutional version is planned to be hosted in Algeria; any transfer of data abroad is subject to the prior authorisation of the ANPDP."
+      },
+      {
+        "title": "Your rights",
+        "text": "You have the rights of information, access, rectification, objection and deletion. From your profile, you can download all your data and delete your account. For any request: {email}."
+      },
+      {
+        "title": "Security",
+        "text": "Encrypted passwords, secure sessions, one-time verification codes, administration protected by two-factor authentication, rights checked on the server."
+      },
+      {
+        "title": "Declaration",
+        "text": "Before any public launch, the processing will be declared to the National Authority for the Protection of Personal Data (ANPDP) and a data protection officer will be appointed."
+      }
+    ]
   }
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { nowMs } from "@/lib/time";
 import { desc, eq } from "drizzle-orm";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Star } from "lucide-react";
@@ -17,6 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminReviews() {
   const t = await getTranslations("admin");
   const format = await getFormatter();
+  const now = nowMs();
   const db = await getDb();
   const rows = await db.select({ r: reviews, name: users.name }).from(reviews).innerJoin(users, eq(users.id, reviews.userId)).orderBy(desc(reviews.createdAt)).limit(100);
   return (
@@ -35,7 +37,7 @@ export default async function AdminReviews() {
                   <span className="text-border">{"★".repeat(5 - r.rating)}</span>
                 </span>
                 <Badge tone={r.status === "approved" ? "success" : r.status === "rejected" ? "danger" : "warning"}>{t(`statusLabel.${r.status}`)}</Badge>
-                <span className="ms-auto text-xs text-muted">{format.relativeTime(r.createdAt)}</span>
+                <span className="ms-auto text-xs text-muted">{format.relativeTime(r.createdAt, now)}</span>
               </div>
               <p className="text-sm">{r.comment}</p>
               <ReviewActions id={r.id} status={r.status} />

@@ -46,6 +46,7 @@ export function NotificationBell({ adminBase }: { adminBase?: string | null }) {
   const [items, setItems] = useState<Notif[]>([]);
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
+  const [now, setNow] = useState(0);
   const last = useRef<number | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -56,6 +57,7 @@ export function NotificationBell({ adminBase }: { adminBase?: string | null }) {
       const data = (await res.json()) as { notifications: Notif[]; unread: number };
       setItems(data.notifications);
       setUnread(data.unread);
+      setNow(Date.now());
       const newest = data.notifications[0]?.id ?? 0;
       if (last.current !== null && newest > last.current && data.unread > 0) playDing();
       last.current = newest;
@@ -124,7 +126,7 @@ export function NotificationBell({ adminBase }: { adminBase?: string | null }) {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold">{n.title}</p>
                     <p className="text-sm text-muted">{n.body}</p>
-                    <p className="mt-1 text-xs text-muted">{format.relativeTime(n.createdAt)}</p>
+                    <p className="mt-1 text-xs text-muted">{now ? format.relativeTime(n.createdAt, now) : ""}</p>
                   </div>
                 </div>
               );

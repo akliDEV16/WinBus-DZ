@@ -30,6 +30,9 @@ export type LiveMapProps = {
   className?: string;
 };
 
+const TILE_URL = process.env.NEXT_PUBLIC_TILE_URL || "";
+const TILE_ATTRIBUTION = process.env.NEXT_PUBLIC_TILE_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+
 const iconCache = new Map<string, L.DivIcon>();
 
 /** Les icônes sont mises en cache : le marqueur garde le même élément et glisse en douceur */
@@ -114,13 +117,19 @@ export default function LiveMap({
   return (
     <MapContainer center={[CITY_CENTER.lat, CITY_CENTER.lng]} zoom={zoom} scrollWheelZoom zoomControl={false} className={className} style={{ height: "100%", width: "100%" }} attributionControl>
       <ZoomControl position="bottomright" />
-      <TileLayer
-        key={dark ? "dark" : "light"}
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        url={`https://{s}.basemaps.cartocdn.com/${dark ? "dark_all" : "rastertiles/voyager"}/{z}/{x}/{y}{r}.png`}
-        subdomains={["a", "b", "c", "d"]}
-        maxZoom={19}
-      />
+      {/* Fond de carte libre OpenStreetMap (pas de Google Maps). NEXT_PUBLIC_TILE_URL permet
+          d'utiliser un serveur de tuiles hébergé en Algérie (souveraineté des données). */}
+      {TILE_URL ? (
+        <TileLayer key="custom" attribution={TILE_ATTRIBUTION} url={TILE_URL} maxZoom={19} />
+      ) : (
+        <TileLayer
+          key={dark ? "dark" : "light"}
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url={`https://{s}.basemaps.cartocdn.com/${dark ? "dark_all" : "rastertiles/voyager"}/{z}/{x}/{y}{r}.png`}
+          subdomains={["a", "b", "c", "d"]}
+          maxZoom={19}
+        />
+      )}
       <FitBounds network={network} fitKey={fitKey} highlight={highlight} />
       <ClickCatcher onMapClick={onMapClick} />
 

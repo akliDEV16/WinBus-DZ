@@ -14,7 +14,7 @@ export function SignupForm({ stops }: { stops: { id: string; name: string }[] })
   const tc = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "", homeStopId: "", wantsDriver: false });
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "", homeStopId: "", wantsDriver: false, consent: false });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -61,8 +61,17 @@ export function SignupForm({ stops }: { stops: { id: string; name: string }[] })
         <input type="checkbox" className="mt-0.5 size-4 accent-[var(--primary)]" checked={form.wantsDriver} onChange={set("wantsDriver")} />
         <span>{t("iAmDriver")}</span>
       </label>
+      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-3 text-sm">
+        <input type="checkbox" required className="mt-0.5 size-4 accent-[var(--primary)]" checked={form.consent} onChange={set("consent")} />
+        <span>
+          {t("consent")}{" "}
+          <Link href="/confidentialite" target="_blank" className="font-semibold text-primary underline">
+            {t("consentLink")}
+          </Link>
+        </span>
+      </label>
       {error && <Alert tone="danger">{error}</Alert>}
-      <Button type="submit" className="w-full" loading={loading}>
+      <Button type="submit" className="w-full" loading={loading} disabled={!form.consent}>
         {t("submitSignup")}
       </Button>
       <p className="text-center text-sm text-muted">

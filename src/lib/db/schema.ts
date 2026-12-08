@@ -22,6 +22,7 @@ export const users = sqliteTable(
     notifyPush: integer("notify_push", { mode: "boolean" }).notNull().default(true),
     locale: text("locale").notNull().default("fr"),
     demo: integer("demo", { mode: "boolean" }).notNull().default(false),
+    consentAt: integer("consent_at"),
     createdAt: integer("created_at").notNull(),
   },
   (t) => [uniqueIndex("users_email_idx").on(t.email)],
@@ -79,7 +80,7 @@ export const reports = sqliteTable(
     type: text("type", { enum: ["delay", "crowded", "breakdown", "detour", "stop_blocked"] }).notNull(),
     delayMinutes: integer("delay_minutes"),
     note: text("note"),
-    source: text("source", { enum: ["app", "voice", "driver", "demo"] }).notNull().default("app"),
+    source: text("source", { enum: ["app", "voice", "driver", "sensor", "demo"] }).notNull().default("app"),
     geoVerified: integer("geo_verified", { mode: "boolean" }).notNull().default(false),
     hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at").notNull(),
@@ -125,6 +126,32 @@ export const liveBuses = sqliteTable("live_buses", {
   active: integer("active", { mode: "boolean" }).notNull().default(true),
   updatedAt: integer("updated_at").notNull(),
 });
+
+/** Capteurs installés dans les gares / arrêts (ESP32 + lecteur RFID) */
+export const sensors = sqliteTable("sensors", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  stopId: text("stop_id").notNull(),
+  tokenHash: text("token_hash").notNull(),
+  lastSeenAt: integer("last_seen_at"),
+  createdAt: integer("created_at").notNull(),
+});
+
+/** Passages de bus détectés par les capteurs (retard réel mesuré) */
+export const passages = sqliteTable(
+  "passages",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    sensorId: integer("sensor_id").notNull(),
+    stopId: text("stop_id").notNull(),
+    lineId: text("line_id").notNull(),
+    direction: integer("direction"),
+    busTag: text("bus_tag"),
+    observedDelay: integer("observed_delay"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("passages_stop_idx").on(t.stopId, t.createdAt)],
+);
 
 /** Annonces officielles (déviation, grève, nouvelle ligne…) envoyées aux voyageurs d'une ligne */
 export const announcements = sqliteTable("announcements", {

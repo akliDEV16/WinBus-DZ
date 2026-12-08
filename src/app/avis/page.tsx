@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { nowMs } from "@/lib/time";
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -19,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ReviewsPage() {
   const t = await getTranslations("reviews");
   const format = await getFormatter();
+  const now = nowMs();
   const user = await requireUser();
   const db = await getDb();
   const rows = await db
@@ -46,7 +48,7 @@ export default async function ReviewsPage() {
                   <span className="text-amber-400" aria-label={t("stars", { count: r.rating })}>
                     {"★".repeat(r.rating)}
                   </span>
-                  <span className="ms-auto text-xs text-muted">{format.relativeTime(r.createdAt)}</span>
+                  <span className="ms-auto text-xs text-muted">{format.relativeTime(r.createdAt, now)}</span>
                 </div>
                 <p className="text-sm">{r.comment}</p>
               </Card>

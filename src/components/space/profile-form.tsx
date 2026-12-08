@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyRound, Save, SteeringWheel } from "lucide-react";
+import { Download, KeyRound, Save, SteeringWheel, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -20,6 +20,15 @@ export function ProfileForm({ user, stops, lineName }: { user: PublicUser; stops
   const [saving, setSaving] = useState(false);
   const [savingPwd, setSavingPwd] = useState(false);
   const [requested, setRequested] = useState(user.wantsDriver);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const deleteAccount = async () => {
+    const res = await api("/api/profil", { method: "DELETE" });
+    if (!res.ok) return toast.error(te(res.error as never));
+    toast.success(t("deleted"));
+    router.push("/");
+    router.refresh();
+  };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,6 +126,33 @@ export function ProfileForm({ user, stops, lineName }: { user: PublicUser; stops
               {t("password")}
             </Button>
           </form>
+        </Card>
+        <Card className="space-y-3">
+          <h2 className="font-semibold">{t("privacyTitle")}</h2>
+          <p className="text-sm text-muted">{t("privacyText")}</p>
+          <div className="flex flex-wrap gap-2">
+            <a href="/api/profil/donnees" className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-surface px-3.5 text-sm font-semibold hover:bg-surface-2">
+              <Download className="size-4" aria-hidden />
+              {t("exportData")}
+            </a>
+            {user.role !== "admin" &&
+              (confirmDelete ? (
+                <>
+                  <Button type="button" size="sm" variant="danger" onClick={deleteAccount}>
+                    <Trash2 className="size-4" aria-hidden />
+                    {t("confirmDelete")}
+                  </Button>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setConfirmDelete(false)}>
+                    {tc("cancel")}
+                  </Button>
+                </>
+              ) : (
+                <Button type="button" size="sm" variant="outline" onClick={() => setConfirmDelete(true)}>
+                  <Trash2 className="size-4 text-danger" aria-hidden />
+                  {t("deleteAccount")}
+                </Button>
+              ))}
+          </div>
         </Card>
         {user.role === "user" && (
           <Card>

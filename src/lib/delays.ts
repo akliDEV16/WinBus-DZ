@@ -35,7 +35,8 @@ const BREAKDOWN_WINDOW = 60 * MINUTE;
 const HALF_LIFE_DAYS = 7;
 
 export function reportWeight(r: DelayReport): number {
-  const source = r.source === "driver" ? 2 : 1;
+  // Un capteur en gare est la source la plus fiable, puis le chauffeur
+  const source = r.source === "sensor" ? 3 : r.source === "driver" ? 2 : 1;
   const geo = r.geoVerified ? 1.5 : 1;
   const neighbours = Math.max(0, 1 + 0.5 * r.agree - 0.75 * r.disagree);
   return source * geo * r.trust * neighbours;

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { nowMs } from "@/lib/time";
 import { desc, eq } from "drizzle-orm";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Siren } from "lucide-react";
@@ -22,6 +23,7 @@ export default async function AdminReports() {
   const tr = await getTranslations("reportTypes");
   const trep = await getTranslations("report");
   const format = await getFormatter();
+  const now = nowMs();
   const locale = await getLocale();
   const db = await getDb();
   const { network } = await liveSnapshot();
@@ -68,7 +70,7 @@ export default async function AdminReports() {
                     {author ?? "—"}
                     {trust !== null && <span className="block text-xs text-muted">★ {Number(trust).toFixed(2)}</span>}
                   </td>
-                  <td className="px-3 py-2 text-xs text-muted">{format.relativeTime(r.createdAt)}</td>
+                  <td className="px-3 py-2 text-xs text-muted">{format.relativeTime(r.createdAt, now)}</td>
                   <td className="px-3 py-2 text-end">
                     <ToggleReport id={r.id} hidden={r.hidden} />
                   </td>

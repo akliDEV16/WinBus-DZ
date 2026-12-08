@@ -18,12 +18,12 @@ export default async function ReportPage() {
   const user = await requireUser();
   if (!user) redirect("/connexion");
   const t = await getTranslations("report");
-  const { network } = await liveSnapshot();
+  const { network, now } = await liveSnapshot();
   const reports = await recentReports(25);
   return (
     <>
       <PageHeader title={t("title")} subtitle={t("subtitle")} icon={<Siren className="size-5" />} />
-      <ReportCenter network={network} initialReports={reports} userId={user.id} />
+      <ReportCenter network={network} initialReports={reports} userId={user.id} initialNow={now} />
     </>
   );
 }

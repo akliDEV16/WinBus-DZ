@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { nowMs } from "@/lib/time";
 import Link from "next/link";
 import { and, desc, eq, ne } from "drizzle-orm";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -24,6 +25,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/console/u
   const t = await getTranslations("admin");
   const tp = await getTranslations("profile");
   const format = await getFormatter();
+  const now = nowMs();
   const sp = await searchParams;
   const filter = (FILTERS as readonly string[]).includes(String(sp.filtre)) ? (String(sp.filtre) as (typeof FILTERS)[number]) : "pending";
   const db = await getDb();
@@ -63,7 +65,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/console/u
                   {u.wantsDriver && <Badge tone="warning">{t("wantsDriver")}</Badge>}
                   {line && <Badge tone="primary">{line.code}</Badge>}
                   {u.demo && <Badge>demo</Badge>}
-                  <span className="ms-auto text-xs text-muted">{t("registered", { date: format.relativeTime(u.createdAt) })}</span>
+                  <span className="ms-auto text-xs text-muted">{t("registered", { date: format.relativeTime(u.createdAt, now) })}</span>
                 </div>
                 {u.refusalReason && <p className="text-xs text-danger">{u.refusalReason}</p>}
                 <UserActions userId={u.id} status={u.status} role={u.role} wantsDriver={u.wantsDriver} lines={lines} />

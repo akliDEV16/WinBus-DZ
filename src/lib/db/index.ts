@@ -37,9 +37,29 @@ const DDL = [
     notify_push INTEGER NOT NULL DEFAULT 1,
     locale TEXT NOT NULL DEFAULT 'fr',
     demo INTEGER NOT NULL DEFAULT 0,
+    consent_at INTEGER,
     created_at INTEGER NOT NULL
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS users_email_idx ON users (email)`,
+  `CREATE TABLE IF NOT EXISTS sensors (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    stop_id TEXT NOT NULL,
+    token_hash TEXT NOT NULL,
+    last_seen_at INTEGER,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS passages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sensor_id INTEGER NOT NULL,
+    stop_id TEXT NOT NULL,
+    line_id TEXT NOT NULL,
+    direction INTEGER,
+    bus_tag TEXT,
+    observed_delay INTEGER,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS passages_stop_idx ON passages (stop_id, created_at)`,
   `CREATE TABLE IF NOT EXISTS codes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT NOT NULL,
@@ -175,6 +195,14 @@ async function init(): Promise<Db> {
     createClient({ url: databaseUrl(), authToken: process.env.DATABASE_AUTH_TOKEN });
   globalForDb.winbusClient = client;
   await client.batch(DDL, "write");
+  // Migrations douces pour une base créée par une version précédente
+  for (const sql of ["ALTER TABLE users ADD COLUMN consent_at INTEGER"]) {
+    try {
+      await client.execute(sql);
+    } catch {
+      /* colonne déjà présente */
+    }
+  }
   const db = drizzle(client, { schema });
   await ensureAdmin(db);
   await ensureNetwork(db);

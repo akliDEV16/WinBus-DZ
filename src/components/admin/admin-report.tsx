@@ -26,14 +26,28 @@ export function AdminReport() {
   const te = useTranslations("errors");
   const locale = useLocale();
   const format = useFormatter();
-  const [data, setData] = useState<{ stats: ReportStats; summary: string; source: "ai" | "local" } | null>(null);
+  const [data, setData] = useState<{ stats: ReportStats; summary: string | null; source: "ai" | "local" | null } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  const [summaryLang, setSummaryLang] = useState(locale);
   const [speaking, setSpeaking] = useState(false);
 
+  // Étape 1 : le rapport chiffré
   const generate = async () => {
     setLoading(true);
-    const res = await api<{ stats: ReportStats; summary: string; source: "ai" | "local" }>(`/api/admin/rapport?locale=${locale}`);
+    const res = await api<{ stats: ReportStats; summary: null; source: null }>(`/api/admin/rapport`);
     setLoading(false);
+    if (!res.ok) return toast.error(te(res.error as never));
+    setData(res.data);
+  };
+
+  // Étape 2 : le résumé IA dans la langue choisie
+  const summarize = async () => {
+    setSummaryLoading(true);
+    stopSpeaking();
+    setSpeaking(false);
+    const res = await api<{ stats: ReportStats; summary: string; source: "ai" | "local" }>(`/api/admin/rapport?summary=1&locale=${summaryLang}`);
+    setSummaryLoading(false);
     if (!res.ok) return toast.error(te(res.error as never));
     setData(res.data);
   };
@@ -81,16 +95,21 @@ export function AdminReport() {
     doc.setFontSize(10);
     doc.text(clean(t("pdfGenerated", { date: format.dateTime(data.stats.generatedAt, { dateStyle: "long", timeStyle: "short" }) })), x, 56, { align });
 
-    // Résumé
+    // Résumé (si généré) : aligné selon sa propre langue
     doc.setTextColor(11, 27, 58);
-    doc.setFont("Noto", "bold");
-    doc.setFontSize(13);
-    doc.text(clean(t("pdfSummary")), x, 100, { align });
-    doc.setFont("Noto", "normal");
-    doc.setFontSize(10.5);
-    const lines = doc.splitTextToSize(clean(data.summary), W - 2 * M);
-    doc.text(lines, x, 120, { align, lineHeightFactor: 1.5 });
-    let y = 120 + lines.length * 16 + 20;
+    let y = 100;
+    if (data.summary) {
+      const sRtl = /[\u0600-\u06FF]/.test(data.summary);
+      const sx = sRtl ? W - M : M;
+      doc.setFont("Noto", "bold");
+      doc.setFontSize(13);
+      doc.text(clean(t("pdfSummary")), x, y, { align });
+      doc.setFont("Noto", "normal");
+      doc.setFontSize(10.5);
+      const lines = doc.splitTextToSize(clean(data.summary), W - 2 * M);
+      doc.text(lines, sx, y + 20, { align: sRtl ? "right" : "left", lineHeightFactor: 1.5 });
+      y = y + 20 + lines.length * 16 + 20;
+    }
 
     // Graphique : signalements par jour
     doc.setFont("Noto", "bold");
@@ -145,13 +164,13 @@ export function AdminReport() {
   };
 
   const listen = () => {
-    if (!data) return;
+    if (!data?.summary) return;
     if (speaking) {
       stopSpeaking();
       setSpeaking(false);
       return;
     }
-    setSpeaking(speak(data.summary, locale, () => setSpeaking(false)));
+    setSpeaking(speak(data.summary, summaryLang, () => setSpeaking(false)));
   };
 
   return (
@@ -170,17 +189,7 @@ export function AdminReport() {
       </div>
       {data && (
         <>
-          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
-            <Badge tone={data.source === "ai" ? "primary" : "neutral"} className="mb-2">
-              {data.source === "ai" ? t("aiSource") : t("localSource")}
-            </Badge>
-            <p className="text-sm leading-relaxed">{data.summary}</p>
-          </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={listen}>
-              {speaking ? <Square className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}
-              {t("listen")}
-            </Button>
             <Button variant="outline" size="sm" onClick={exportPdf}>
               <FileDown className="size-4" aria-hidden />
               {t("pdf")}
@@ -230,6 +239,42 @@ export function AdminReport() {
                 </tbody>
               </table>
             </div>
+          </div>
+          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
+            <div className="mb-3 flex flex-wrap items-end gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-2 font-semibold">
+                  <Sparkles className="size-4 text-primary" aria-hidden />
+                  {t("summaryTitle")}
+                </p>
+                <p className="text-xs text-muted">{t("summaryHint")}</p>
+              </div>
+              <label className="text-sm">
+                <span className="mb-1 block text-xs font-medium">{t("summaryLang")}</span>
+                <select value={summaryLang} onChange={(e) => setSummaryLang(e.target.value)} className="rounded-xl border border-border bg-surface px-3 py-2 text-sm">
+                  <option value="fr">Français</option>
+                  <option value="en">English</option>
+                  <option value="ar">العربية</option>
+                </select>
+              </label>
+              <Button size="sm" onClick={summarize} loading={summaryLoading}>
+                {summaryLoading ? t("generating") : t("summaryButton")}
+              </Button>
+            </div>
+            {data.summary && (
+              <>
+                <Badge tone={data.source === "ai" ? "primary" : "neutral"} className="mb-2">
+                  {data.source === "ai" ? t("aiSource") : t("localSource")}
+                </Badge>
+                <p className="text-sm leading-relaxed" dir={/[\u0600-\u06FF]/.test(data.summary) ? "rtl" : "ltr"} lang={summaryLang}>
+                  {data.summary}
+                </p>
+                <Button variant="outline" size="sm" className="mt-3" onClick={listen}>
+                  {speaking ? <Square className="size-4" aria-hidden /> : <Volume2 className="size-4" aria-hidden />}
+                  {t("listen")}
+                </Button>
+              </>
+            )}
           </div>
         </>
       )}

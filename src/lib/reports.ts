@@ -2,7 +2,7 @@ import "server-only";
 import type { Db } from "./db";
 import { reports, type ReportType, type User } from "./db/schema";
 import { invalidateSnapshot, liveSnapshot } from "./data";
-import { haversine, lineGeometry, projectOnLine, stopName } from "./network";
+import { haversine, lineGeometry, projectOnLine, stopName, type Line, type Network } from "./network";
 import { lineFollowers, notifyAdmins, notifyUsers, onceOnly } from "./notify";
 
 export type NewReport = {
@@ -56,36 +56,42 @@ export async function createReport(db: Db, user: User, input: NewReport) {
     .returning();
   invalidateSnapshot();
 
-  // Une seule alerte par ligne et par type toutes les 15 minutes
-  const slot = Math.floor(Date.now() / (15 * 60_000));
-  if (await onceOnly(db, `line:${line.id}:${input.type}:${slot}`)) {
-    const stop = network.stops.find((s) => s.id === nearestStopId);
-    const followers = await lineFollowers(db, line.id, user.id);
-    await notifyUsers(
-      db,
-      followers,
-      "line_alert",
-      (t, recipient) => {
-        const type = t(`reportTypes.${input.type}`);
-        const minutes = delayMinutes ? String(delayMinutes) : "none";
-        return {
-          title: t("notif.lineAlertTitle", { code: line.code, type }),
-          body: stop ? t("notif.lineAlertBody", { type, stop: stopName(stop, recipient.locale), minutes }) : t("notif.lineAlertBodyNoStop", { type, minutes }),
-        };
-      },
-      { link: `/lignes#${line.id}`, email: input.type === "breakdown" },
-    );
-    if (input.type === "breakdown") {
-      await notifyAdmins(
-        db,
-        "breakdown",
-        (t, recipient) => ({
-          title: t("notif.breakdownAdminTitle", { code: line.code }),
-          body: stop ? t("notif.lineAlertBody", { type: t("reportTypes.breakdown"), stop: stopName(stop, recipient.locale), minutes: "none" }) : t("notif.lineAlertBodyNoStop", { type: t("reportTypes.breakdown"), minutes: "none" }),
-        }),
-        { link: "/console/signalements" },
-      );
-    }
-  }
+  await alertLine(db, network, line, nearestStopId, input.type, delayMinutes, user.id);
   return { report: row, geoVerified };
+}
+
+/**
+ * Prévient les voyageurs qui suivent la ligne (et l'admin en cas de panne).
+ * Une seule alerte par ligne et par type toutes les 15 minutes.
+ */
+export async function alertLine(db: Db, network: Network, line: Line, stopId: string | null, type: ReportType, delayMinutes: number | null, exceptUserId: number | null) {
+  const slot = Math.floor(Date.now() / (15 * 60_000));
+  if (!(await onceOnly(db, `line:${line.id}:${type}:${slot}`))) return;
+  const stop = network.stops.find((s) => s.id === stopId);
+  const followers = await lineFollowers(db, line.id, exceptUserId);
+  await notifyUsers(
+    db,
+    followers,
+    "line_alert",
+    (t, recipient) => {
+      const label = t(`reportTypes.${type}`);
+      const minutes = delayMinutes ? String(delayMinutes) : "none";
+      return {
+        title: t("notif.lineAlertTitle", { code: line.code, type: label }),
+        body: stop ? t("notif.lineAlertBody", { type: label, stop: stopName(stop, recipient.locale), minutes }) : t("notif.lineAlertBodyNoStop", { type: label, minutes }),
+      };
+    },
+    { link: `/lignes#${line.id}`, email: type === "breakdown" },
+  );
+  if (type === "breakdown") {
+    await notifyAdmins(
+      db,
+      "breakdown",
+      (t, recipient) => ({
+        title: t("notif.breakdownAdminTitle", { code: line.code }),
+        body: stop ? t("notif.lineAlertBody", { type: t("reportTypes.breakdown"), stop: stopName(stop, recipient.locale), minutes: "none" }) : t("notif.lineAlertBodyNoStop", { type: t("reportTypes.breakdown"), minutes: "none" }),
+      }),
+      { link: "/console/signalements" },
+    );
+  }
 }
