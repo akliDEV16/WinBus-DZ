@@ -16,7 +16,11 @@ export const DEMO_PASSWORD = "Demo2026!";
 /** Crée (ou remet en état) le compte administrateur défini dans les variables d'environnement */
 export async function ensureAdmin(db: Db) {
   const email = (process.env.ADMIN_EMAIL || "admin@winbus.dz").toLowerCase().trim();
-  const password = process.env.ADMIN_PASSWORD || "WinBus-Admin-2026!";
+  // Sécurité : en ligne, sans ADMIN_PASSWORD défini, le mot de passe par défaut (visible sur GitHub)
+  // est remplacé par un mot de passe aléatoire → l'administration reste fermée.
+  const fallback = process.env.VERCEL ? `${Date.now()}-${Math.random()}-${Math.random()}` : "WinBus-Admin-2026!";
+  if (process.env.VERCEL && !process.env.ADMIN_PASSWORD) console.warn("ADMIN_PASSWORD manquant : administration désactivée.");
+  const password = process.env.ADMIN_PASSWORD || fallback;
   const existing = await db.query.users.findFirst({ where: eq(schema.users.email, email) });
   if (!existing) {
     await db.insert(schema.users).values({
