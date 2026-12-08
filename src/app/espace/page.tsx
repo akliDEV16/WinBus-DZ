@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { eq } from "drizzle-orm";
-import { getLocale, getTranslations } from "next-intl/server";
-import { AlertTriangle, Bus, Map, Mic, Route, Siren, SteeringWheel, Users } from "lucide-react";
-import { Alert, Card, Empty, LineBadge, buttonClasses } from "@/components/ui";
-import { LineStatus } from "@/components/network/line-status";
+import { redirect } from "next/navigation";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { AlertTriangle, ArrowRight, Bus, Map, Mic, Siren, Ticket, TicketCheck } from "lucide-react";
+import { Card, Empty, LineBadge, buttonClasses } from "@/components/ui";
 import { HomeArrivals } from "@/components/space/home-arrivals";
 import { requireUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
-import { favorites } from "@/lib/db/schema";
 import { liveSnapshot, recentReports } from "@/lib/data";
+import { userReservations } from "@/lib/booking";
 import { arrivalsAtStop, stopName } from "@/lib/network";
-import { redirect } from "next/navigation";
-import { startOfDay } from "@/lib/time";
+import { nowMs, startOfDay } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -24,31 +21,31 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DashboardPage() {
   const user = await requireUser();
   if (!user) redirect("/connexion");
+  if (user.role === "driver") redirect("/espace/chauffeur");
   const t = await getTranslations("dashboard");
   const tn = await getTranslations("nav");
-  const tm = await getTranslations("myLines");
   const tr = await getTranslations("reportTypes");
+  const tt = await getTranslations("tickets");
   const locale = await getLocale();
-  const db = await getDb();
+  const format = await getFormatter();
   const snap = await liveSnapshot();
-  const fav = (await db.select({ lineId: favorites.lineId }).from(favorites).where(eq(favorites.userId, user.id))).map((f) => f.lineId);
-  const myLines = snap.network.lines.filter((l) => fav.includes(l.id));
+  const now = nowMs();
   const reports = await recentReports(40);
-  const today = startOfDay(snap.now);
-  const alerts = reports.filter((r) => fav.includes(r.lineId)).slice(0, 5);
   const home = snap.network.stops.find((s) => s.id === user.homeStopId);
+  const homeLines = home ? snap.network.lines.filter((l) => l.stopIds.includes(home.id)).map((l) => l.id) : [];
+  const alerts = reports.filter((r) => homeLines.includes(r.lineId)).slice(0, 5);
   const homeArrivals = home ? arrivalsAtStop(snap.network, home.id, snap.delays, snap.buses, snap.now, 2) : [];
-  const delayedLines = Object.values(snap.states).filter((s) => s.delay.minutes > 0 || s.disruption).length;
-
+  const trips = await userReservations(user.id);
+  const next = trips.filter((r) => r.status === "confirmed" && r.ticketStatus === "valid" && r.departAt > now - 3600_000).sort((a, b) => a.departAt - b.departAt)[0];
   const stats = [
     { label: t("busesNow"), value: snap.buses.length, icon: Bus },
-    { label: t("reportsToday"), value: reports.filter((r) => r.createdAt >= today).length, icon: Siren },
-    { label: t("linesDelayed"), value: delayedLines, icon: AlertTriangle },
+    { label: t("reportsToday"), value: reports.filter((r) => r.createdAt >= startOfDay(snap.now)).length, icon: Siren },
+    { label: t("linesDelayed"), value: Object.values(snap.states).filter((s) => s.delay.minutes > 0 || s.disruption).length, icon: AlertTriangle },
   ];
   const actions = [
+    { href: "/voyages", label: tn("book"), icon: Ticket },
+    { href: "/espace/reservations", label: tn("myTrips"), icon: TicketCheck },
     { href: "/carte", label: tn("map"), icon: Map },
-    { href: "/itineraire", label: tn("route"), icon: Route },
-    { href: "/espace/signaler", label: tn("report"), icon: Siren },
     { href: "/espace/assistant", label: tn("assistant"), icon: Mic },
   ];
 
@@ -59,16 +56,38 @@ export default async function DashboardPage() {
         <p className="text-muted">{t("subtitle")}</p>
       </div>
 
-      {user.role === "user" && user.wantsDriver && <Alert tone="warning">{t("pendingDriver")}</Alert>}
-      {user.role === "driver" && (
-        <Alert tone="primary" className="flex flex-wrap items-center justify-between gap-3">
-          <span>{t("driverCta")}</span>
-          <Link href="/espace/chauffeur" className={buttonClasses("primary", "sm")}>
-            <SteeringWheel className="size-4" aria-hidden />
-            {tn("driver")}
+      <Card className="relative overflow-hidden bg-gradient-to-br from-[#0b1b3a] via-[#1d4ed8] to-[#0891b2] p-6 text-white">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">{t("nextTrip")}</p>
+        {next ? (
+          <Link href={`/espace/reservations/${next.reservationId}`} className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="flex items-center gap-2 text-2xl font-black">
+                {next.from.commune} <ArrowRight className="size-5 rtl:-scale-x-100" aria-hidden /> {next.to.commune}
+              </p>
+              <p className="text-sm text-white/80">{format.dateTime(next.departAt, { dateStyle: "full", timeStyle: "short" })}</p>
+            </div>
+            <span className={buttonClasses("secondary", "md", "bg-white text-[#1d4ed8] hover:bg-white/90")}>{tt("open")}</span>
           </Link>
-        </Alert>
-      )}
+        ) : (
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-lg font-semibold">{t("noTrip")}</p>
+            <Link href="/voyages" className={buttonClasses("secondary", "md", "bg-white text-[#1d4ed8] hover:bg-white/90")}>
+              {tn("book")}
+            </Link>
+          </div>
+        )}
+      </Card>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {actions.map((a) => (
+          <Link key={a.href} href={a.href} className="card group flex flex-col items-center gap-2 p-4 text-center text-sm font-semibold transition hover:-translate-y-0.5 hover:border-primary/40">
+            <span className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white">
+              <a.icon className="size-5" aria-hidden />
+            </span>
+            {a.label}
+          </Link>
+        ))}
+      </div>
 
       <div className="grid grid-cols-3 gap-3">
         {stats.map((s) => (
@@ -80,71 +99,37 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div>
-        <h2 className="mb-3 font-semibold">{t("quickActions")}</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {actions.map((a) => (
-            <Link key={a.href} href={a.href} className="card group flex flex-col items-center gap-2 p-4 text-center text-sm font-semibold transition hover:-translate-y-0.5 hover:border-primary/40">
-              <span className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white">
-                <a.icon className="size-5" aria-hidden />
-              </span>
-              {a.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-1 font-semibold">{home ? tm("nextAtHome", { stop: stopName(home, locale) }) : tm("homeStop")}</h2>
+          <h2 className="mb-1 font-semibold">{home ? t("nextAtHome", { stop: stopName(home, locale) }) : t("homeStop")}</h2>
           {home ? (
-            <HomeArrivals stopId={home.id} network={snap.network} initial={homeArrivals} initialNow={snap.now} lineIds={fav} />
+            <HomeArrivals stopId={home.id} network={snap.network} initial={homeArrivals} initialNow={snap.now} />
           ) : (
-            <Empty text={tm("setHomeStop")} action={<Link href="/espace/profil" className={buttonClasses("outline", "sm")}>{tm("setHomeStop")}</Link>} />
+            <Empty text={t("setHomeStop")} action={<Link href="/espace/profil" className={buttonClasses("outline", "sm")}>{t("setHomeStop")}</Link>} />
           )}
         </Card>
         <Card>
-          <h2 className="mb-3 font-semibold">{tm("title")}</h2>
-          {myLines.length ? (
-            <ul className="space-y-3">
-              {myLines.map((l) => (
-                <li key={l.id} className="flex items-start gap-3">
-                  <LineBadge code={l.code} color={l.color} />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{l.name}</p>
-                    <LineStatus line={l} state={snap.states[l.id]} now={snap.now} />
-                  </div>
-                </li>
-              ))}
+          <h2 className="mb-3 font-semibold">{t("alerts")}</h2>
+          {alerts.length ? (
+            <ul className="divide-y divide-border">
+              {alerts.map((r) => {
+                const line = snap.network.lines.find((l) => l.id === r.lineId);
+                const stop = snap.network.stops.find((s) => s.id === r.stopId);
+                return (
+                  <li key={r.id} className="flex items-center gap-3 py-2.5 text-sm">
+                    {line && <LineBadge code={line.code} color={line.color} />}
+                    <span className="font-medium">{tr(r.type)}</span>
+                    {r.delayMinutes ? <span className="text-warning">+{r.delayMinutes} min</span> : null}
+                    {stop && <span className="truncate text-muted">· {stopName(stop, locale)}</span>}
+                  </li>
+                );
+              })}
             </ul>
           ) : (
-            <Empty text={tm("empty")} action={<Link href="/lignes" className={buttonClasses("outline", "sm")}>{tm("add")}</Link>} />
+            <p className="text-sm text-muted">{t("noAlerts")}</p>
           )}
         </Card>
       </div>
-
-      <Card>
-        <h2 className="mb-3 font-semibold">{t("alerts")}</h2>
-        {alerts.length ? (
-          <ul className="divide-y divide-border">
-            {alerts.map((r) => {
-              const line = snap.network.lines.find((l) => l.id === r.lineId);
-              const stop = snap.network.stops.find((s) => s.id === r.stopId);
-              return (
-                <li key={r.id} className="flex items-center gap-3 py-2.5 text-sm">
-                  {line && <LineBadge code={line.code} color={line.color} />}
-                  <span className="font-medium">{tr(r.type)}</span>
-                  {r.delayMinutes ? <span className="text-warning">+{r.delayMinutes} min</span> : null}
-                  {stop && <span className="truncate text-muted">· {stopName(stop, locale)}</span>}
-                  {r.type === "crowded" && <Users className="ms-auto size-4 text-primary" aria-hidden />}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted">{t("noAlerts")}</p>
-        )}
-      </Card>
     </div>
   );
 }

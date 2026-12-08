@@ -1,6 +1,6 @@
 "use client";
 
-import { Bus, ExternalLink, Map as MapIcon, Mic, MonitorPlay, Pause, Play, Route, Siren, SteeringWheel } from "lucide-react";
+import { Bus, ExternalLink, Map as MapIcon, MapPin, Mic, Pause, Play, QrCode, Ticket, TicketCheck } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -10,7 +10,7 @@ import { buttonClasses } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 type Chapter = { title: string; text: string; href: string };
-const ICONS = [MapIcon, Route, Siren, Mic, SteeringWheel, MonitorPlay];
+const ICONS = [Ticket, TicketCheck, QrCode, MapPin, MapIcon, Mic];
 const DURATION = 9000;
 
 /** Démo guidée façon vidéo : chapitres cliquables, barre de progression et narration vocale */

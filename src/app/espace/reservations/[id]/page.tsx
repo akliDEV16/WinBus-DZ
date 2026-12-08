@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import QRCode from "qrcode";
+import { getTranslations } from "next-intl/server";
+import { eq } from "drizzle-orm";
+import { requireUser } from "@/lib/auth";
+import { reservationDetails, ticketPayload } from "@/lib/booking";
+import { TicketCard } from "@/components/booking/ticket-card";
+import { TicketActions } from "@/components/booking/ticket-actions";
+import { getDb } from "@/lib/db";
+import { routeReviews } from "@/lib/db/schema";
+import { nowMs } from "@/lib/time";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("tickets");
+  return { title: t("ticket") };
+}
+
+export default async function TicketPage({ params }: PageProps<"/espace/reservations/[id]">) {
+  const user = await requireUser();
+  if (!user) redirect("/connexion");
+  if (user.role === "driver") redirect("/espace/chauffeur");
+  const id = Number((await params).id);
+  const d = Number.isInteger(id) ? await reservationDetails({ reservationId: id }) : null;
+  // Un voyageur ne voit que SES billets
+  if (!d || d.userId !== user.id) notFound();
+  const now = nowMs();
+  const valid = d.status === "confirmed" && d.ticketStatus === "valid";
+  const qr = await QRCode.toDataURL(ticketPayload(d.ticketCode), { margin: 1, width: 360, errorCorrectionLevel: "M" });
+  const db = await getDb();
+  const reviewed = Boolean(await db.query.routeReviews.findFirst({ where: eq(routeReviews.reservationId, d.reservationId) }));
+  const travelled = d.status === "confirmed" && (d.ticketStatus === "used" || d.departAt < now);
+  return (
+    <div className="mx-auto max-w-2xl space-y-5">
+      <TicketCard d={d} qr={qr} now={now} />
+      <TicketActions
+        reservationId={d.reservationId}
+        canCancel={valid && d.departAt > now}
+        canTrack={valid && Math.abs(d.departAt - now) < 12 * 3600_000}
+        canReview={travelled}
+        reviewed={reviewed}
+      />
+    </div>
+  );
+}

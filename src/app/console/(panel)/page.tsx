@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { count, eq, gte } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AlertTriangle, Bus, Clock, Siren, SteeringWheel, Users } from "lucide-react";
+import { AlertTriangle, Bus, Clock, Route, ShieldCheck, Siren, SteeringWheel, Ticket, TicketCheck, Users, Wallet } from "lucide-react";
 import { Card, LineBadge, PageHeader } from "@/components/ui";
 import { AdminReport } from "@/components/admin/admin-report";
 import { DemoReset } from "@/components/admin/demo-reset";
 import { LineStatus } from "@/components/network/line-status";
 import { getDb } from "@/lib/db";
-import { reports, users } from "@/lib/db/schema";
+import { reports, reservations, routes, tickets, trips, users } from "@/lib/db/schema";
+import { sql } from "drizzle-orm";
 import { liveSnapshot } from "@/lib/data";
 import { stopName } from "@/lib/network";
 import { DAY } from "@/lib/time";
@@ -38,6 +39,26 @@ export default async function AdminDashboard() {
     { label: t("stats.reports7"), value: recent?.n ?? 0, icon: Siren },
     { label: t("stats.buses"), value: snap.buses.length, icon: Bus },
   ];
+  // Statistiques de transport (réservations et billets)
+  const [bk] = await db
+    .select({
+      total: sql<number>`count(*)`,
+      used: sql<number>`sum(case when ${tickets.status} = 'used' then 1 else 0 end)`,
+      unused: sql<number>`sum(case when ${tickets.status} = 'valid' then 1 else 0 end)`,
+      revenue: sql<number>`sum(case when ${reservations.status} = 'confirmed' then ${reservations.seats} * ${routes.priceDa} else 0 end)`,
+    })
+    .from(reservations)
+    .innerJoin(tickets, eq(tickets.reservationId, reservations.id))
+    .innerJoin(trips, eq(trips.id, reservations.tripId))
+    .innerJoin(routes, eq(routes.id, trips.routeId));
+  const [activeRoutes] = await db.select({ n: count() }).from(routes).where(eq(routes.active, true));
+  const bstats = [
+    { label: t("bstats.reservations"), value: Number(bk?.total ?? 0), icon: TicketCheck },
+    { label: t("bstats.validated"), value: Number(bk?.used ?? 0), icon: ShieldCheck },
+    { label: t("bstats.unused"), value: Number(bk?.unused ?? 0), icon: Ticket },
+    { label: t("bstats.revenue"), value: Number(bk?.revenue ?? 0), icon: Wallet },
+    { label: t("bstats.routes"), value: activeRoutes?.n ?? 0, icon: Route },
+  ];
   const alerts = snap.network.lines.filter((l) => snap.states[l.id]?.disruption || (snap.states[l.id]?.delay.source === "reported" && snap.states[l.id].delay.minutes > 0));
 
   return (
@@ -48,6 +69,15 @@ export default async function AdminDashboard() {
           <Card key={s.label} className="p-4">
             <s.icon className="mb-2 size-5 text-primary" aria-hidden />
             <p className="text-2xl font-bold tabular-nums">{s.value}</p>
+            <p className="text-xs text-muted">{s.label}</p>
+          </Card>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+        {bstats.map((s) => (
+          <Card key={s.label} className="p-4">
+            <s.icon className="mb-2 size-5 text-success" aria-hidden />
+            <p className="text-2xl font-bold tabular-nums">{s.value.toLocaleString("fr-DZ")}</p>
             <p className="text-xs text-muted">{s.label}</p>
           </Card>
         ))}

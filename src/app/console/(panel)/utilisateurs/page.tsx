@@ -7,8 +7,8 @@ import { Users } from "lucide-react";
 import { Badge, Card, Empty, PageHeader } from "@/components/ui";
 import { UserActions } from "@/components/admin/user-actions";
 import { getDb } from "@/lib/db";
-import { users } from "@/lib/db/schema";
-import { liveSnapshot } from "@/lib/data";
+import { driverAssignments, routes, users } from "@/lib/db/schema";
+import { loadGeo } from "@/lib/booking";
 import { adminPath } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -35,8 +35,11 @@ export default async function AdminUsers({ searchParams }: PageProps<"/console/u
     limit: 200,
   });
   const visible = rows.filter((u) => u.status !== "email_pending" || filter === "all");
-  const { network } = await liveSnapshot();
-  const lines = network.lines.map((l) => ({ id: l.id, label: `${l.code} · ${l.name}` }));
+  const geo = await loadGeo(db);
+  const cname = (id: number) => geo.communes.find((c) => c.id === id)?.name ?? "";
+  const allRoutes = await db.select().from(routes).where(eq(routes.active, true));
+  const lines = allRoutes.map((r) => ({ id: r.id, label: `${r.code} · ${cname(r.originCommuneId)} ↔ ${cname(r.destCommuneId)}` }));
+  const assignments = await db.select().from(driverAssignments).where(eq(driverAssignments.active, true));
   const base = adminPath();
   return (
     <>
@@ -53,7 +56,8 @@ export default async function AdminUsers({ searchParams }: PageProps<"/console/u
       ) : (
         <div className="space-y-3">
           {visible.map((u) => {
-            const line = network.lines.find((l) => l.id === u.assignedLineId);
+            const a = assignments.find((x) => x.driverId === u.id);
+            const line = a ? allRoutes.find((r) => r.id === a.routeId) : null;
             return (
               <Card key={u.id} className="flex flex-col gap-3 p-4">
                 <div className="flex flex-wrap items-center gap-2">
@@ -63,7 +67,7 @@ export default async function AdminUsers({ searchParams }: PageProps<"/console/u
                   </span>
                   <Badge tone={u.role === "driver" ? "success" : "neutral"}>{tp(`roles.${u.role}`)}</Badge>
                   {u.wantsDriver && <Badge tone="warning">{t("wantsDriver")}</Badge>}
-                  {line && <Badge tone="primary">{line.code}</Badge>}
+                  {u.role === "driver" && <Badge tone={line ? "primary" : "warning"}>{line ? t("currentRoute", { code: line.code }) : t("noRoute")}</Badge>}
                   {u.demo && <Badge>demo</Badge>}
                   <span className="ms-auto text-xs text-muted">{t("registered", { date: format.relativeTime(u.createdAt, now) })}</span>
                 </div>

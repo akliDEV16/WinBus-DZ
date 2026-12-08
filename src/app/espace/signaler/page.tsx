@@ -17,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ReportPage() {
   const user = await requireUser();
   if (!user) redirect("/connexion");
+  if (user.role === "driver") redirect("/espace/chauffeur");
   const t = await getTranslations("report");
   const { network, now } = await liveSnapshot();
   const reports = await recentReports(25);

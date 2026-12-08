@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { SteeringWheel } from "lucide-react";
-import { SPACE_LINKS } from "@/components/layout/nav-links";
+import { DRIVER_LINKS, SPACE_LINKS } from "@/components/layout/nav-links";
 import { isActive } from "@/components/layout/navbar";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +12,7 @@ export function SpaceSidebar({ name, role }: { name: string; role: "user" | "dri
   const t = useTranslations("nav");
   const tp = useTranslations("profile");
   const pathname = usePathname();
-  const links = role === "driver" ? [...SPACE_LINKS.slice(0, 1), { href: "/espace/chauffeur", key: "driver" as const, icon: SteeringWheel }, ...SPACE_LINKS.slice(1)] : SPACE_LINKS;
+  const links = role === "driver" ? DRIVER_LINKS : SPACE_LINKS;
   return (
     <aside className="sticky top-20 hidden h-fit w-60 shrink-0 lg:block">
       <div className="card p-3">

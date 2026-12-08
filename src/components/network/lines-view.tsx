@@ -1,18 +1,17 @@
 "use client";
 
-import { BarChart3, Bell, BellOff, Clock, MonitorPlay, Table2 } from "lucide-react";
+import { BarChart3, Clock, MonitorPlay, Table2 } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { toast } from "sonner";
 import type { LineForecast, LiveLineState } from "@/lib/delays";
 import type { Network } from "@/lib/network";
 import { lineGeometry, stopName } from "@/lib/network";
 import { formatMinutes, minutesOfDay } from "@/lib/time";
 import { LineStatus } from "./line-status";
-import { Button, LineBadge, buttonClasses } from "@/components/ui";
-import { api, cn } from "@/lib/utils";
+import { LineBadge } from "@/components/ui";
+import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/motion/reveal";
 
 function ForecastChart({ forecast, color, now }: { forecast: LineForecast; color: string; now: number }) {
@@ -79,38 +78,19 @@ export function LinesView({
   profiles,
   states,
   now,
-  followed: initialFollowed,
-  loggedIn,
 }: {
   network: Network;
   profiles: Record<string, LineForecast>;
   states: Record<string, LiveLineState>;
   now: number;
-  followed: string[];
-  loggedIn: boolean;
 }) {
   const t = useTranslations("lines");
-  const te = useTranslations("errors");
   const tn = useTranslations("nav");
   const locale = useLocale();
-  const [followed, setFollowed] = useState(initialFollowed);
-  const [busy, setBusy] = useState<string | null>(null);
-
-  const toggle = async (lineId: string) => {
-    const follow = !followed.includes(lineId);
-    setBusy(lineId);
-    const res = await api("/api/favoris", { body: { lineId, follow } });
-    setBusy(null);
-    if (!res.ok) return toast.error(te(res.error as never));
-    setFollowed((f) => (follow ? [...f, lineId] : f.filter((x) => x !== lineId)));
-    toast.success(follow ? t("following") : t("follow"));
-  };
-
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       {network.lines.map((line, i) => {
         const geo = lineGeometry(network, line);
-        const isFollowed = followed.includes(line.id);
         return (
           <Reveal key={line.id} delay={i * 0.05}>
             <article id={line.id} className="card scroll-mt-24 overflow-hidden p-0">
@@ -131,17 +111,6 @@ export function LinesView({
                       </p>
                     </div>
                   </div>
-                  {loggedIn ? (
-                    <Button size="sm" variant={isFollowed ? "secondary" : "outline"} loading={busy === line.id} onClick={() => toggle(line.id)} title={t("followHint")}>
-                      {isFollowed ? <BellOff className="size-4" aria-hidden /> : <Bell className="size-4" aria-hidden />}
-                      {isFollowed ? t("following") : t("follow")}
-                    </Button>
-                  ) : (
-                    <Link href="/connexion" className={buttonClasses("outline", "sm")} title={t("loginToFollow")}>
-                      <Bell className="size-4" aria-hidden />
-                      {t("follow")}
-                    </Link>
-                  )}
                 </div>
 
                 <div>

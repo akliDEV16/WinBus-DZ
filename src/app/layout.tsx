@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               {children}
             </main>
             <Footer />
-            {navUser && navUser.role !== "admin" && <BottomTabs />}
+            {navUser && navUser.role !== "admin" && <BottomTabs role={navUser.role} />}
             <PwaSetup />
           </Providers>
         </NextIntlClientProvider>

@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Menu, SteeringWheel, X } from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -10,14 +10,14 @@ import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageSwitcher } from "./language-switcher";
 import { NotificationBell } from "./notification-bell";
-import { PUBLIC_LINKS, SPACE_LINKS } from "./nav-links";
+import { DRIVER_LINKS, PUBLIC_LINKS, SPACE_LINKS } from "./nav-links";
 import { buttonClasses } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 export type NavUser = { name: string; role: "user" | "driver" | "admin" } | null;
 
 export function isActive(pathname: string, href: string) {
-  if (href === "/" || href === "/espace") return pathname === href;
+  if (href === "/" || href === "/espace" || href === "/espace/chauffeur") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -43,7 +43,7 @@ export function Navbar({ user, adminBase }: { user: NavUser; adminBase: string |
     router.refresh();
   };
 
-  const links = user ? [{ href: "/espace", key: "dashboard" as const }, ...PUBLIC_LINKS.slice(1)] : PUBLIC_LINKS;
+  const links = user?.role === "driver" ? DRIVER_LINKS.slice(0, 3) : user ? [{ href: "/espace", key: "dashboard" as const }, ...PUBLIC_LINKS.slice(1)] : PUBLIC_LINKS;
 
   return (
     <header className={cn("sticky top-0 z-40 transition-all", scrolled ? "glass border-b border-border shadow-sm" : "bg-transparent")}>
@@ -109,7 +109,7 @@ export function Navbar({ user, adminBase }: { user: NavUser; adminBase: string |
             className="glass border-b border-border lg:hidden"
           >
             <ul className="mx-auto grid max-w-7xl gap-1 px-3 py-3 sm:grid-cols-2 sm:px-6">
-              {(user ? SPACE_LINKS : PUBLIC_LINKS).map((l) => (
+              {(user?.role === "driver" ? DRIVER_LINKS : user ? SPACE_LINKS : PUBLIC_LINKS).map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}
@@ -121,14 +121,6 @@ export function Navbar({ user, adminBase }: { user: NavUser; adminBase: string |
                   </Link>
                 </li>
               ))}
-              {user?.role === "driver" && (
-                <li>
-                  <Link href="/espace/chauffeur" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium hover:bg-surface-2">
-                    <SteeringWheel className="size-4" aria-hidden />
-                    {t("driver")}
-                  </Link>
-                </li>
-              )}
               {user ? (
                 <li>
                   <button type="button" onClick={logout} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-danger hover:bg-surface-2">

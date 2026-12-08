@@ -3,19 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { TAB_LINKS } from "./nav-links";
+import { DRIVER_TABS, TAB_LINKS } from "./nav-links";
 import { isActive } from "./navbar";
 import { cn } from "@/lib/utils";
 
 /** Onglets en bas de l'écran sur téléphone (utilisateur connecté) */
-export function BottomTabs() {
+export function BottomTabs({ role }: { role: "user" | "driver" | "admin" }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   if (pathname.startsWith("/console")) return null;
   return (
     <nav className="glass fixed inset-x-0 bottom-0 z-40 border-t border-border pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label={t("spaceMenu")}>
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {TAB_LINKS.map((l) => {
+      <ul className={cn("mx-auto grid max-w-lg", role === "driver" ? "grid-cols-4" : "grid-cols-5")}>
+        {(role === "driver" ? DRIVER_TABS : TAB_LINKS).map((l) => {
           const active = isActive(pathname, l.href);
           return (
             <li key={l.href}>

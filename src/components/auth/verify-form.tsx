@@ -33,7 +33,7 @@ export function VerifyForm() {
     const res = await api<{ next: string }>("/api/auth/verification", { body: { email, code } });
     setLoading(false);
     if (!res.ok) return setError(te(res.error as never));
-    router.push(res.data.next === "login" ? "/connexion" : "/attente");
+    router.push(res.data.next === "login" ? "/connexion" : res.data.next === "space" ? "/espace" : "/attente");
     router.refresh();
   };
 

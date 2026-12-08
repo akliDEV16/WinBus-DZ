@@ -8,19 +8,19 @@ import { toast } from "sonner";
 import { Button, Input, Select } from "@/components/ui";
 import { api } from "@/lib/utils";
 
-type Action = "accept" | "accept_driver" | "refuse" | "suspend" | "reactivate" | "make_driver" | "make_user";
+type Action = "accept" | "accept_driver" | "refuse" | "suspend" | "reactivate" | "make_driver" | "make_user" | "assign";
 
 /** Boutons de décision sur un compte (motif obligatoire pour refuser / suspendre) */
-export function UserActions({ userId, status, role, wantsDriver, lines }: { userId: number; status: string; role: string; wantsDriver: boolean; lines: { id: string; label: string }[] }) {
+export function UserActions({ userId, status, role, wantsDriver, lines }: { userId: number; status: string; role: string; wantsDriver: boolean; lines: { id: number; label: string }[] }) {
   const t = useTranslations("admin");
   const te = useTranslations("errors");
   const router = useRouter();
   const [mode, setMode] = useState<null | "refuse" | "suspend" | "driver">(null);
   const [reason, setReason] = useState("");
-  const [lineId, setLineId] = useState(lines[0]?.id ?? "");
+  const [lineId, setLineId] = useState(lines[0]?.id ?? 0);
   const [loading, setLoading] = useState(false);
 
-  const run = async (action: Action, extra: { reason?: string; lineId?: string } = {}) => {
+  const run = async (action: Action, extra: { reason?: string; routeId?: number } = {}) => {
     setLoading(true);
     const res = await api(`/api/admin/utilisateurs/${userId}`, { body: { action, ...extra } });
     setLoading(false);
@@ -56,10 +56,10 @@ export function UserActions({ userId, status, role, wantsDriver, lines }: { user
         className="flex w-full flex-wrap items-center gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          run(status === "pending" ? "accept_driver" : "make_driver", { lineId });
+          run(status === "pending" ? "accept_driver" : role === "driver" ? "assign" : "make_driver", { routeId: lineId });
         }}
       >
-        <Select value={lineId} onChange={(e) => setLineId(e.target.value)} aria-label={t("chooseLine")} className="min-w-48 flex-1">
+        <Select value={lineId} onChange={(e) => setLineId(Number(e.target.value))} aria-label={t("chooseRoute")} className="min-w-48 flex-1">
           {lines.map((l) => (
             <option key={l.id} value={l.id}>
               {l.label}
@@ -102,9 +102,15 @@ export function UserActions({ userId, status, role, wantsDriver, lines }: { user
             </Button>
           )}
           {role === "driver" && (
-            <Button size="sm" variant="outline" loading={loading} onClick={() => run("make_user")}>
-              {t("makeUser")}
-            </Button>
+            <>
+              <Button size="sm" variant="primary" onClick={() => setMode("driver")}>
+                <SteeringWheel className="size-4" aria-hidden />
+                {t("assignRoute")}
+              </Button>
+              <Button size="sm" variant="outline" loading={loading} onClick={() => run("make_user")}>
+                {t("makeUser")}
+              </Button>
+            </>
           )}
           <Button size="sm" variant="outline" onClick={() => setMode("suspend")}>
             <Pause className="size-4 text-danger" aria-hidden />

@@ -5,12 +5,11 @@ import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Arrival, Network, Stop } from "@/lib/network";
-import type { RecentPassage } from "@/lib/data";
 import { stopName } from "@/lib/network";
 import { buttonClasses } from "@/components/ui";
 
 /** Écran d'arrêt façon panneau lumineux, mis à jour toutes les 10 secondes */
-export function StopBoard({ stop, network, initial, initialNow, qr, initialPassages }: { stop: Stop; network: Network; initial: Arrival[]; initialNow: number; qr: string; initialPassages: RecentPassage[] }) {
+export function StopBoard({ stop, network, initial, initialNow, qr}: { stop: Stop; network: Network; initial: Arrival[]; initialNow: number; qr: string }) {
   const t = useTranslations("board");
   const tm = useTranslations("map");
   const tn = useTranslations("nav");
@@ -19,17 +18,15 @@ export function StopBoard({ stop, network, initial, initialNow, qr, initialPassa
   const format = useFormatter();
   const [arrivals, setArrivals] = useState(initial);
   const [now, setNow] = useState(initialNow);
-  const [passages, setPassages] = useState(initialPassages);
   const boardRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
     try {
       const res = await fetch(`/api/arrets/${stop.id}`, { cache: "no-store" });
       if (!res.ok) return;
-      const data = (await res.json()) as { arrivals: Arrival[]; now: number; passages: RecentPassage[] };
+      const data = (await res.json()) as { arrivals: Arrival[]; now: number };
       setArrivals(data.arrivals);
       setNow(data.now);
-      setPassages(data.passages ?? []);
     } catch {
       /* hors ligne */
     }
@@ -92,25 +89,6 @@ export function StopBoard({ stop, network, initial, initialNow, qr, initialPassa
             })}
           </tbody>
         </table>
-        {passages.length > 0 && (
-          <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm">
-            <p className="mb-1 font-semibold text-emerald-300">📡 {t("sensorTitle")}</p>
-            <ul className="space-y-0.5 text-slate-300">
-              {passages.map((p) => {
-                const line = network.lines.find((l) => l.id === p.lineId);
-                return (
-                  <li key={p.id}>
-                    {t("sensorPassage", {
-                      line: line?.code ?? "",
-                      time: format.dateTime(p.createdAt, { hour: "2-digit", minute: "2-digit" }),
-                      delay: p.observedDelay && p.observedDelay >= 2 ? `+${p.observedDelay} min` : t("sensorOnTime"),
-                    })}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
         <p className="mt-4 text-xs text-slate-500">{t("updated")}</p>
       </div>
       <aside className="card space-y-4 p-5 text-center">
