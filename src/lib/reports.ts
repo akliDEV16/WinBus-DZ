@@ -68,7 +68,7 @@ export async function alertLine(db: Db, network: Network, line: Line, stopId: st
   const slot = Math.floor(Date.now() / (15 * 60_000));
   if (!(await onceOnly(db, `line:${line.id}:${type}:${slot}`))) return;
   const stop = network.stops.find((s) => s.id === stopId);
-  const followers = await lineFollowers(db, line.id, exceptUserId);
+  const followers = await lineFollowers(db, line.stopIds, exceptUserId);
   await notifyUsers(
     db,
     followers,

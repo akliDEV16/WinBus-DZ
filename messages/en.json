@@ -61,13 +61,17 @@
     "profile": "Profile",
     "notifications": "Notifications",
     "report": "Report",
-    "myLines": "My lines",
     "assistant": "AI assistant",
     "driver": "Driver mode",
     "stopBoard": "Stop board",
     "mainMenu": "Main navigation",
     "spaceMenu": "My space menu",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "book": "Book",
+    "myTrips": "My bookings",
+    "scanner": "Scanner",
+    "history": "History",
+    "driverHome": "My line"
   },
   "status": {
     "on_time": "On time",
@@ -171,10 +175,7 @@
     "updated": "Updates automatically every 10 seconds",
     "qrHint": "Scan this code at the stop to see live arrivals, without installing any app.",
     "fullscreen": "Full screen",
-    "notFound": "Stop not found.",
-    "sensorTitle": "Station sensor",
-    "sensorPassage": "Line {line} detected at {time} · {delay}",
-    "sensorOnTime": "on time"
+    "notFound": "Stop not found."
   },
   "report": {
     "title": "Report a problem",
@@ -207,28 +208,23 @@
     "driverBadge": "Driver",
     "voted": "Thanks for your feedback!"
   },
-  "myLines": {
-    "title": "My lines",
-    "subtitle": "The lines you follow and their live status.",
-    "empty": "You are not following any line yet.",
-    "add": "Follow a line",
-    "unfollow": "Unfollow",
-    "homeStop": "My usual stop",
-    "setHomeStop": "Choose my usual stop",
-    "nextAtHome": "Next arrivals at {stop}"
-  },
   "dashboard": {
     "hello": "Hello {name} 👋",
     "subtitle": "Here is the status of your lines right now.",
     "quickActions": "Quick actions",
-    "alerts": "Alerts on my lines",
-    "noAlerts": "All good: no alert on your lines.",
+    "alerts": "Alerts near me",
+    "noAlerts": "All good: no alert on your stop's lines.",
     "networkNow": "The network right now",
     "busesNow": "Buses running",
     "reportsToday": "Reports today",
     "linesDelayed": "Delayed lines",
     "driverCta": "Are you a driver? Turn on driver mode to share your bus's position.",
-    "pendingDriver": "Your driver account request is awaiting the administrator's approval."
+    "pendingDriver": "Your driver account request is awaiting the administrator's approval.",
+    "nextTrip": "My next trip",
+    "noTrip": "No trip planned for now.",
+    "homeStop": "My usual stop",
+    "setHomeStop": "Choose my usual stop",
+    "nextAtHome": "Next arrivals at {stop}"
   },
   "assistant": {
     "title": "AI assistant",
@@ -273,7 +269,35 @@
     "geoDenied": "Allow location access to share the bus's position.",
     "notDriver": "This page is reserved for drivers approved by the administrator.",
     "keepOpen": "Keep this page open during your service.",
-    "sends": "{count, plural, one {# position sent} other {# positions sent}}"
+    "sends": "{count, plural, one {# position sent} other {# positions sent}}",
+    "dashTitle": "Driver space",
+    "assigned": "My assigned line",
+    "noAssignment": "No line has been assigned to you yet. The administrator must assign you one.",
+    "lockedLine": "Only the administrator can change your assignment.",
+    "todayTrips": "Today's departures",
+    "noTripsToday": "No more departures today.",
+    "booked": "{count, plural, =0 {No seat booked} one {# seat booked} other {# seats booked}}",
+    "validatedToday": "Tickets validated today",
+    "scanTitle": "Scan a ticket",
+    "scanHint": "Hold the passenger's ticket QR code in front of the camera.",
+    "startCamera": "Turn on the camera",
+    "stopCamera": "Turn off the camera",
+    "manual": "Or enter the QR code content",
+    "check": "Check",
+    "validate": "Validate boarding",
+    "ready": "Valid ticket – check the identity then validate boarding",
+    "validated": "Valid ticket – Boarding authorised",
+    "already_used": "Ticket already used",
+    "invalid": "Invalid ticket – Boarding refused",
+    "wrong_line": "Ticket for another line – Boarding refused",
+    "cancelled": "Cancelled ticket – Boarding refused",
+    "expired": "Expired ticket – Boarding refused",
+    "scanNext": "Scan the next ticket",
+    "cameraError": "Camera unavailable: allow camera access or enter the code.",
+    "historyTitle": "Check history",
+    "historyEmpty": "No checks yet.",
+    "gpsTitle": "Share my GPS position",
+    "gpsHint": "Passengers with a ticket follow your coach live from their ticket."
   },
   "notifications": {
     "title": "Notifications",
@@ -326,7 +350,7 @@
     "loginTitle": "Log in",
     "loginSubtitle": "Find your lines, your alerts and the AI assistant.",
     "signupTitle": "Create an account",
-    "signupSubtitle": "Free. A verification code will be sent to you by email.",
+    "signupSubtitle": "Free and instant for passengers. A verification code will be sent to you by email.",
     "name": "Full name",
     "email": "Email address",
     "password": "Password",
@@ -351,7 +375,7 @@
     "codeSent": "A new code has been sent.",
     "demoCode": "Demo mode (email not configured): your code is {code}",
     "pendingTitle": "Account awaiting approval",
-    "pendingText": "Your email is verified ✅. An administrator will approve your account: you will receive an email as soon as it is done.",
+    "pendingText": "Your email is verified ✅. Your driver account must be approved by the administrator, who will assign you a line: you will receive an email as soon as it is done.",
     "pendingCheck": "Check again",
     "refusedTitle": "Account refused",
     "refusedText": "Your request was refused. Reason: {reason}",
@@ -393,7 +417,13 @@
     "not_driver": "Reserved for approved drivers.",
     "unknown_line": "Unknown line.",
     "already_reviewed": "You have already left a review.",
-    "wrong_password": "Current password is incorrect."
+    "wrong_password": "Current password is incorrect.",
+    "no_seats": "Not enough seats left on this departure.",
+    "too_late": "This departure can no longer be booked or changed.",
+    "invalid_trip": "This departure does not exist.",
+    "too_early": "You can leave a review after the trip.",
+    "no_assignment": "No line is assigned to you.",
+    "in_use": "Impossible: item used by a trip."
   },
   "contact": {
     "title": "Contact us",
@@ -503,7 +533,9 @@
       "announcements": "Announcements",
       "messages": "Messages",
       "reviews": "Reviews",
-      "sensors": "Sensors"
+      "geo": "Geography",
+      "routes": "Trips",
+      "bookings": "Bookings"
     },
     "logout": "Log out",
     "backToSite": "View the site",
@@ -629,24 +661,67 @@
       "approved": "Published",
       "rejected": "Rejected"
     },
-    "sensorsTitle": "Station sensors",
-    "sensorsSubtitle": "ESP32 boxes + RFID reader: each real bus passage automatically corrects arrival times.",
-    "sensorHowTitle": "How does it work?",
-    "sensorHowText": "An RFID tag is stuck in each bus. When it stops at the station, the reader detects it and sends the line to the server, which compares the real time with the scheduled time. A measured delay of 2 minutes or more becomes a certified report (maximum weight) and alerts the line's passengers. The box's code is in the iot/ folder of the GitHub repository.",
-    "sensorLastSeen": "Last passage at {date}",
-    "sensorNever": "No passage yet",
-    "sensorDelay": "Simulated delay: {minutes} min",
-    "sensorSimulate": "Simulate a passage",
-    "sensorSimulated": "Passage recorded (measured delay: {minutes} min).",
-    "sensorOnTime": "on time",
-    "sensorName": "Sensor name",
-    "sensorStop": "Stop / station",
-    "sensorAdd": "Add a sensor",
-    "sensorTokenOnce": "Secret token of sensor \"{name}\": copy it now into the ESP32 code, it will never be shown again.",
     "summaryTitle": "Smart summary",
     "summaryHint": "Written by AI from the report, read aloud and added to the PDF.",
     "summaryLang": "Summary language",
-    "summaryButton": "Generate the summary"
+    "summaryButton": "Generate the summary",
+    "geoTitle": "Geography management",
+    "geoSubtitle": "58 wilayas, daïras and municipalities. Add, correct or delete data.",
+    "wilaya": "Wilaya",
+    "wilayaCode": "Code",
+    "wilayaFr": "Name (French)",
+    "wilayaAr": "Name (Arabic)",
+    "addWilaya": "Add the wilaya",
+    "saveWilaya": "Save",
+    "deleteWilaya": "Delete the wilaya",
+    "dairaName": "New daïra",
+    "addDaira": "Add the daïra",
+    "communeName": "New municipality",
+    "addCommune": "Add the municipality",
+    "noDaira": "No daïra",
+    "inUse": "Impossible: item used by a trip.",
+    "saved": "Saved.",
+    "deleted": "Deleted.",
+    "communesCount": "{count, plural, one {# municipality} other {# municipalities}}",
+    "dairasCount": "{count, plural, one {# daïra} other {# daïras}}",
+    "routesTitle": "Trip management",
+    "routesSubtitle": "Create local and inter-wilaya trips: timetables, prices, seats. Each trip runs in both directions.",
+    "newRoute": "New trip",
+    "routeCode": "Code",
+    "kind": "Type",
+    "origin": "Departure",
+    "destination": "Arrival",
+    "price": "Price (DA)",
+    "durationMin": "Duration (min)",
+    "capacity": "Seats per departure",
+    "departuresLabel": "Timetable (HH:MM, comma-separated)",
+    "viaLabel": "Cities on the way (comma-separated)",
+    "createRoute": "Create the trip",
+    "routeSaved": "Trip saved.",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "inactive": "Inactive",
+    "drivers": "Driver(s)",
+    "bookingsTitle": "Booking management",
+    "bookingsSubtitle": "All bookings and ticket status.",
+    "ticketFilter": {
+      "all": "All",
+      "valid": "Unused",
+      "used": "Validated",
+      "cancelled": "Cancelled"
+    },
+    "noBookings": "No bookings.",
+    "bstats": {
+      "reservations": "Bookings",
+      "validated": "Validated tickets",
+      "unused": "Unused tickets",
+      "revenue": "Revenue (DA)",
+      "routes": "Active trips"
+    },
+    "assignRoute": "Assign a line",
+    "currentRoute": "Assigned line: {code}",
+    "noRoute": "No line assigned",
+    "chooseRoute": "Line to assign"
   },
   "landing": {
     "badge": "WEBLINE Hackathon · Technology serving society",
@@ -696,26 +771,26 @@
     "solutionTitle": "See, plan, warn",
     "steps": [
       {
-        "title": "I see my bus",
-        "text": "Live map of every line, next arrivals at each stop, stop board accessible by QR code."
+        "title": "I find my trip",
+        "text": "Wilaya, municipality, destination, date: local and inter-wilaya trips appear automatically."
       },
       {
-        "title": "I plan my trip",
-        "text": "Dijkstra's algorithm computes the fastest trip, transfers and walking included, delays included."
+        "title": "I book and board",
+        "text": "E-ticket with a secure QR code, scanned by the driver: impossible to use twice."
       },
       {
-        "title": "I warn the others",
-        "text": "A report (delay, crowded bus, breakdown) instantly alerts every passenger of the line."
+        "title": "I follow and warn",
+        "text": "Live coach, urban bus map, reports and alerts for all passengers."
       }
     ],
     "gpsKicker": "The innovation",
-    "gpsTitle": "The driver's phone becomes the bus's GPS",
-    "gpsText": "No need to buy GPS trackers: the driver or conductor turns on driver mode, and the bus appears in real time on every passenger's map. Cost: 0 DA.",
+    "gpsTitle": "The driver's phone becomes the coach's GPS",
+    "gpsText": "No box or tracker needed: the driver turns on GPS sharing, and every passenger follows their coach live from their ticket. Cost: 0 DA.",
     "gpsPoints": [
       "Driver accounts approved by the administrator",
+      "One line per driver, assigned by the admin",
       "Position sent every 5 seconds",
-      "\"Real GPS\" buses distinguished from simulated buses",
-      "Breakdown report in one tap"
+      "\"Where is my coach?\" right on the ticket"
     ],
     "aiKicker": "Artificial intelligence",
     "aiTitle": "Useful AI, not decoration",
@@ -785,34 +860,34 @@
     "tryIt": "Try it now",
     "chapters": [
       {
-        "title": "The live map",
-        "text": "Open the map: all the lines of Tizi Ouzou appear, and buses move in real time. Tap a stop to see the next arrivals, with delays reported by passengers or predicted by artificial intelligence.",
+        "title": "Book a trip",
+        "text": "Choose the wilaya, the departure municipality, the destination, the date and the number of seats. WinBus DZ automatically finds the available trips, with remaining seats and price.",
+        "href": "/voyages"
+      },
+      {
+        "title": "The e-ticket",
+        "text": "After booking, the ticket shows a unique, secure QR code, the passenger's name, the trip, the date and the booking number. It is also in My bookings.",
+        "href": "/espace/reservations"
+      },
+      {
+        "title": "The driver's scanner",
+        "text": "When boarding, the driver scans the QR code with their phone camera. The server checks and validates the ticket in a single operation: a ticket never goes through twice.",
+        "href": "/espace/chauffeur/scanner"
+      },
+      {
+        "title": "Where is my coach?",
+        "text": "The driver shares their GPS position: from their ticket, the passenger sees where their coach is in real time.",
+        "href": "/espace/reservations"
+      },
+      {
+        "title": "The urban bus map",
+        "text": "In Tizi Ouzou, the map shows all urban lines and moving buses, with delays reported by passengers or predicted by artificial intelligence.",
         "href": "/carte"
       },
       {
-        "title": "Smart routing",
-        "text": "Choose your departure and destination. Dijkstra's algorithm computes the fastest trip, with transfers, walking and the time of the next bus.",
-        "href": "/itineraire?depart=bastos&arrivee=redjaouna"
-      },
-      {
-        "title": "Reporting",
-        "text": "A bus late, crowded or broken down? Report it in two taps, or simply by voice. The line's passengers are warned immediately.",
-        "href": "/espace/signaler"
-      },
-      {
         "title": "The voice assistant",
-        "text": "Ask your question aloud, even in Darija. The assistant computes the route and answers you aloud.",
+        "text": "Ask your question aloud, even in Darija. The assistant computes the route and answers in writing or aloud.",
         "href": "/espace/assistant"
-      },
-      {
-        "title": "Driver mode",
-        "text": "The driver turns on driver mode: the GPS of their phone shows the real bus on every passenger's map.",
-        "href": "/espace/chauffeur"
-      },
-      {
-        "title": "The stop board and QR code",
-        "text": "Each stop has its QR code. One scan is enough to see live arrivals, without installing anything.",
-        "href": "/arret/bastos"
       }
     ],
     "impactKicker": "Impact and next steps",
@@ -834,7 +909,7 @@
     "roadmap": [
       {
         "when": "Phase 1",
-        "text": "Pilot in Tizi Ouzou: volunteer drivers, one sensor at Bouhinoun station, UMMTO university line."
+        "text": "Pilot in Tizi Ouzou: volunteer drivers with phone GPS, booking on Tizi Ouzou ↔ Algiers lines, UMMTO university line."
       },
       {
         "when": "Phase 2",
@@ -845,7 +920,7 @@
         "text": "Extension to private minibuses and other wilayas, open data for researchers."
       }
     ],
-    "modelNote": "B2G model: free for citizens; annual licence for the wilaya, the transport department and operators (dashboard, reports, sensors, data). No advertising, no data sold.",
+    "modelNote": "B2G model: free for citizens; annual licence for the wilaya, the transport department and operators (dashboard, reports, bookings, data). No ads, no data resale.",
     "faqKicker": "Frequently asked questions",
     "faqTitle": "You may be wondering…",
     "faq": [
@@ -883,15 +958,6 @@
     "ctaTitle": "Ready to stop waiting for nothing?",
     "ctaText": "Scan the QR code to open WinBus DZ on your phone, or create your free account.",
     "qrAlt": "QR code to WinBus DZ",
-    "sensorKicker": "Internet of Things",
-    "sensorTitle": "A station sensor that sees buses go by",
-    "sensorText": "An ESP32 box with an RFID reader installed at the station detects the tag of every arriving bus. The server compares the real time with the scheduled time: the measured delay immediately corrects the arrival times of the whole line.",
-    "sensorPoints": [
-      "Box cost: a few thousand dinars",
-      "Certified report: maximum weight in the delay model",
-      "Automatic alert to the line's passengers",
-      "Works with the RFID tags already used in transport"
-    ],
     "b2gKicker": "For institutions",
     "b2gTitle": "A B2G offer for the wilaya and operators",
     "b2gLead": "Citizens use WinBus DZ for free. Institutions get tools to manage the network.",
@@ -905,8 +971,8 @@
         "text": "Figures report, then AI summary in French, Arabic or English, exportable as PDF and CSV."
       },
       {
-        "title": "Station sensors",
-        "text": "Installation and monitoring of ESP32 + RFID boxes in the main stations and stops."
+        "title": "Ticketing and control",
+        "text": "Bookings, QR tickets and boarding control: real-time figures for the operator and the transport department."
       },
       {
         "title": "Data and announcements",
@@ -943,7 +1009,16 @@
         "q": "Who funds the service?",
         "a": "Citizens pay nothing. The service is funded by an institutional licence (B2G): wilaya, transport department, operators."
       }
-    ]
+    ],
+    "bookKicker": "Booking",
+    "bookTitle": "Book your seat, board with your QR code",
+    "bookText": "Local or inter-wilaya: choose departure, destination and date, book, then show your e-ticket. The driver scans it with their phone: a ticket can never be used twice.",
+    "bookCta": "Book a trip",
+    "rateTitle": "Rate WinBus DZ",
+    "rateText": "Your opinion helps the whole community. It will be published after verification.",
+    "rateLogin": "Log in to rate the app",
+    "tripReviews": "Trip reviews",
+    "tripReviewsEmpty": "Passengers' trip reviews will appear here after their first trips."
   },
   "privacy": {
     "title": "Privacy policy",
@@ -978,5 +1053,78 @@
         "text": "Before any public launch, the processing will be declared to the National Authority for the Protection of Personal Data (ANPDP) and a data protection officer will be appointed."
       }
     ]
+  },
+  "booking": {
+    "title": "Book a trip",
+    "subtitle": "Choose your departure and destination: WinBus DZ automatically finds the available trips.",
+    "fromWilaya": "Departure wilaya",
+    "fromCommune": "Departure municipality",
+    "toWilaya": "Arrival wilaya",
+    "toCommune": "Arrival municipality",
+    "date": "Travel date",
+    "seats": "Number of seats",
+    "search": "Search trips",
+    "searching": "Searching…",
+    "results": "{count, plural, =0 {No trip} one {# trip found} other {# trips found}}",
+    "noResults": "No trip connects these two municipalities on this date. Try another date or a nearby municipality.",
+    "local": "Local",
+    "interwilaya": "Inter-wilaya",
+    "via": "Via {cities}",
+    "seatsLeft": "{count, plural, one {# seat left} other {# seats left}}",
+    "full": "Full",
+    "perSeat": "{price} DA / seat",
+    "total": "Total: {price} DA",
+    "book": "Book",
+    "loginToBook": "Log in to book",
+    "rating": "{value} / 5 · {count, plural, one {# review} other {# reviews}}",
+    "noRating": "No reviews yet",
+    "duration": "{duration}",
+    "selectCommune": "Choose a municipality",
+    "daira": "Daïra of {name}",
+    "success": "Booking confirmed! Your e-ticket is ready.",
+    "notifTitle": "Booking {code} confirmed",
+    "notifBody": "Trip {from} → {to}: your e-ticket is ready.",
+    "demoNote": "Indicative demo fares and timetables. Trips run in both directions.",
+    "onlyPassengers": "Booking is reserved for passenger accounts.",
+    "popular": "Popular trips"
+  },
+  "tickets": {
+    "title": "My bookings",
+    "subtitle": "Your active tickets and your travel history.",
+    "active": "Active tickets",
+    "history": "History",
+    "empty": "No bookings yet.",
+    "bookNow": "Book a trip",
+    "ticket": "E-ticket",
+    "reservationNo": "Booking no.",
+    "ticketNo": "Ticket no.",
+    "passenger": "Passenger",
+    "from": "Departure",
+    "to": "Destination",
+    "date": "Date",
+    "time": "Time",
+    "seats": "Seats",
+    "status": "Status",
+    "price": "Price",
+    "statusValid": "Valid",
+    "statusUsed": "Used",
+    "statusCancelled": "Cancelled",
+    "statusExpired": "Expired",
+    "showQr": "Show this QR code to the driver when boarding.",
+    "cancel": "Cancel the booking",
+    "confirmCancel": "Yes, cancel",
+    "cancelled": "Booking cancelled.",
+    "where": "Where is my coach?",
+    "whereNone": "The driver has not shared their GPS position yet.",
+    "whereUpdated": "GPS position received {time}",
+    "review": "Your review of this trip",
+    "reviewPlaceholder": "Punctuality, comfort, driving…",
+    "reviewSend": "Publish my review",
+    "reviewDone": "Thank you for your review!",
+    "reviewed": "Review sent",
+    "open": "View ticket",
+    "print": "Print the ticket",
+    "route": "Trip {code}",
+    "usedAt": "Validated on {date}"
   }
 }

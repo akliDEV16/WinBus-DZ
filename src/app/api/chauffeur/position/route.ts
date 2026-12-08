@@ -3,11 +3,12 @@ import { getDb } from "@/lib/db";
 import { liveBuses } from "@/lib/db/schema";
 import { fail, ok, readJson } from "@/lib/api";
 import { requireDriver } from "@/lib/driver";
-import { invalidateSnapshot, liveSnapshot } from "@/lib/data";
+import { invalidateSnapshot } from "@/lib/data";
+import { activeAssignment } from "@/lib/booking";
 import { rateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
-  lineId: z.string().max(60),
+  lineId: z.string().max(60).optional(),
   direction: z.union([z.literal(0), z.literal(1)]),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
@@ -23,9 +24,10 @@ export async function POST(request: Request) {
   if (!rateLimit(`gps:${auth.user.id}`, 40, 60_000)) return fail(429, "too_many_requests");
   const body = await readJson(request, schema);
   if (!body) return fail(400, "invalid_input");
-  const lineId = auth.user.assignedLineId ?? body.lineId;
-  const { network } = await liveSnapshot();
-  if (!network.lines.some((l) => l.id === lineId)) return fail(404, "unknown_line");
+  // La position est rattachée à la ligne affectée par l'admin (le chauffeur ne choisit pas)
+  const assignment = await activeAssignment(auth.user.id);
+  if (!assignment) return fail(403, "no_assignment");
+  const lineId = `route-${assignment.route.id}`;
   const db = await getDb();
   const values = {
     lineId,

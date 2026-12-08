@@ -26,12 +26,17 @@ export async function POST(request: Request) {
   if (result === "expired") return fail(400, "expired_code");
   if (result === "too_many") return fail(400, "too_many_attempts");
 
-  await db.update(users).set({ status: "pending" }).where(eq(users.id, user.id));
   await startSession({ uid: user.id, role: "user", mfa: false });
+  // Voyageur : accès direct. Chauffeur : validation obligatoire par l'administrateur.
+  if (!user.wantsDriver) {
+    await db.update(users).set({ status: "active" }).where(eq(users.id, user.id));
+    return ok({ next: "space" });
+  }
+  await db.update(users).set({ status: "pending" }).where(eq(users.id, user.id));
   await notifyAdmins(
     db,
     "new_user",
-    (t) => ({ title: t("notif.newUserTitle"), body: user.wantsDriver ? t("notif.newDriverBody", { name: user.name }) : t("notif.newUserBody", { name: user.name }) }),
+    (t) => ({ title: t("notif.newUserTitle"), body: t("notif.newDriverBody", { name: user.name }) }),
     { link: "/console/utilisateurs", email: true },
   );
   return ok({ next: "pending" });

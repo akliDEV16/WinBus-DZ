@@ -80,7 +80,7 @@ export const reports = sqliteTable(
     type: text("type", { enum: ["delay", "crowded", "breakdown", "detour", "stop_blocked"] }).notNull(),
     delayMinutes: integer("delay_minutes"),
     note: text("note"),
-    source: text("source", { enum: ["app", "voice", "driver", "sensor", "demo"] }).notNull().default("app"),
+    source: text("source", { enum: ["app", "voice", "driver", "demo"] }).notNull().default("app"),
     geoVerified: integer("geo_verified", { mode: "boolean" }).notNull().default(false),
     hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at").notNull(),
@@ -126,32 +126,6 @@ export const liveBuses = sqliteTable("live_buses", {
   active: integer("active", { mode: "boolean" }).notNull().default(true),
   updatedAt: integer("updated_at").notNull(),
 });
-
-/** Capteurs installés dans les gares / arrêts (ESP32 + lecteur RFID) */
-export const sensors = sqliteTable("sensors", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  name: text("name").notNull(),
-  stopId: text("stop_id").notNull(),
-  tokenHash: text("token_hash").notNull(),
-  lastSeenAt: integer("last_seen_at"),
-  createdAt: integer("created_at").notNull(),
-});
-
-/** Passages de bus détectés par les capteurs (retard réel mesuré) */
-export const passages = sqliteTable(
-  "passages",
-  {
-    id: integer("id").primaryKey({ autoIncrement: true }),
-    sensorId: integer("sensor_id").notNull(),
-    stopId: text("stop_id").notNull(),
-    lineId: text("line_id").notNull(),
-    direction: integer("direction"),
-    busTag: text("bus_tag"),
-    observedDelay: integer("observed_delay"),
-    createdAt: integer("created_at").notNull(),
-  },
-  (t) => [index("passages_stop_idx").on(t.stopId, t.createdAt)],
-);
 
 /** Annonces officielles (déviation, grève, nouvelle ligne…) envoyées aux voyageurs d'une ligne */
 export const announcements = sqliteTable("announcements", {
@@ -231,3 +205,136 @@ export type Report = typeof reports.$inferSelect;
 export type ReportType = Report["type"];
 export type StopRow = typeof stops.$inferSelect;
 export type LineRow = typeof lines.$inferSelect;
+
+/* ================================================================
+ *  Réservations : géographie, trajets, départs, billets, contrôles
+ * ================================================================ */
+
+/** Wilayas (code officiel 1 à 58) */
+export const wilayas = sqliteTable("wilayas", {
+  id: integer("id").primaryKey(), // code officiel
+  nameFr: text("name_fr").notNull(),
+  nameAr: text("name_ar").notNull(),
+});
+
+export const dairas = sqliteTable(
+  "dairas",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    wilayaId: integer("wilaya_id").notNull(),
+    name: text("name").notNull(),
+  },
+  (t) => [uniqueIndex("dairas_unique_idx").on(t.wilayaId, t.name)],
+);
+
+export const communes = sqliteTable(
+  "communes",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    wilayaId: integer("wilaya_id").notNull(),
+    dairaId: integer("daira_id"),
+    name: text("name").notNull(),
+    lat: real("lat"),
+    lng: real("lng"),
+  },
+  (t) => [uniqueIndex("communes_unique_idx").on(t.wilayaId, t.name)],
+);
+
+/** Trajets (locaux ou interwilayas), desservis dans les deux sens */
+export const routes = sqliteTable("routes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  code: text("code").notNull(),
+  kind: text("kind", { enum: ["local", "interwilaya"] }).notNull(),
+  originCommuneId: integer("origin_commune_id").notNull(),
+  destCommuneId: integer("dest_commune_id").notNull(),
+  via: text("via").notNull().default("[]"), // liste JSON de villes traversées (affichage)
+  priceDa: integer("price_da").notNull(),
+  durationMin: integer("duration_min").notNull(),
+  seats: integer("seats").notNull(),
+  departures: text("departures").notNull(), // liste JSON "HH:MM"
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  createdAt: integer("created_at").notNull(),
+});
+
+/** Départs réels (créés à la première réservation) */
+export const trips = sqliteTable(
+  "trips",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    routeId: integer("route_id").notNull(),
+    direction: integer("direction").notNull(), // 0 = aller, 1 = retour
+    departAt: integer("depart_at").notNull(),
+    seats: integer("seats").notNull(),
+  },
+  (t) => [uniqueIndex("trips_unique_idx").on(t.routeId, t.direction, t.departAt)],
+);
+
+/** Affectation d'un chauffeur à UNE seule ligne active (index unique partiel) */
+export const driverAssignments = sqliteTable("driver_assignments", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  driverId: integer("driver_id").notNull(),
+  routeId: integer("route_id").notNull(),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  assignedAt: integer("assigned_at").notNull(),
+  assignedBy: integer("assigned_by"),
+});
+
+export const reservations = sqliteTable(
+  "reservations",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    code: text("code").notNull(),
+    userId: integer("user_id").notNull(),
+    tripId: integer("trip_id").notNull(),
+    seats: integer("seats").notNull(),
+    status: text("status", { enum: ["confirmed", "cancelled"] }).notNull().default("confirmed"),
+    createdAt: integer("created_at").notNull(),
+    cancelledAt: integer("cancelled_at"),
+  },
+  (t) => [uniqueIndex("reservations_code_idx").on(t.code), index("reservations_user_idx").on(t.userId)],
+);
+
+export const tickets = sqliteTable(
+  "tickets",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    reservationId: integer("reservation_id").notNull(),
+    code: text("code").notNull(),
+    status: text("status", { enum: ["valid", "used", "cancelled"] }).notNull().default("valid"),
+    usedAt: integer("used_at"),
+    usedBy: integer("used_by"),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [uniqueIndex("tickets_code_idx").on(t.code), uniqueIndex("tickets_reservation_idx").on(t.reservationId)],
+);
+
+/** Historique de chaque scan de QR code par un chauffeur */
+export const qrValidations = sqliteTable(
+  "qr_validations",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    ticketId: integer("ticket_id"),
+    driverId: integer("driver_id").notNull(),
+    result: text("result", { enum: ["validated", "already_used", "invalid", "wrong_line", "cancelled", "expired"] }).notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("qr_driver_idx").on(t.driverId, t.createdAt)],
+);
+
+/** Avis des voyageurs sur un trajet (après le voyage) */
+export const routeReviews = sqliteTable(
+  "route_reviews",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    routeId: integer("route_id").notNull(),
+    userId: integer("user_id").notNull(),
+    reservationId: integer("reservation_id").notNull(),
+    rating: integer("rating").notNull(),
+    comment: text("comment").notNull(),
+    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [uniqueIndex("route_reviews_res_idx").on(t.reservationId)],
+);
+
+export type RouteRow = typeof routes.$inferSelect;

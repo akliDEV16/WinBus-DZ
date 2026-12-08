@@ -1,7 +1,7 @@
 import "server-only";
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "./db";
-import { favorites, notifications, sentAlerts, users, type User } from "./db/schema";
+import { notifications, sentAlerts, users, type User } from "./db/schema";
 import { appUrl, emailLayout, sendMail } from "./mail";
 import { sendPush } from "./push";
 import { translator } from "./i18n-server";
@@ -47,12 +47,11 @@ export async function notifyAdmins(db: Db, kind: string, message: Message, opts:
   await notifyUsers(db, admins, kind, message, opts);
 }
 
-/** Voyageurs qui suivent une ligne (sauf l'auteur du signalement) */
-export async function lineFollowers(db: Db, lineId: string, exceptUserId?: number | null): Promise<User[]> {
-  const favs = await db.select({ userId: favorites.userId }).from(favorites).where(eq(favorites.lineId, lineId));
-  const ids = favs.map((f) => f.userId).filter((id) => id !== exceptUserId);
-  if (!ids.length) return [];
-  return db.query.users.findMany({ where: and(inArray(users.id, ids), eq(users.status, "active"), ne(users.role, "admin")) });
+/** Voyageurs dont l'arrêt habituel est desservi par la ligne (sauf l'auteur du signalement) */
+export async function lineFollowers(db: Db, stopIds: string[], exceptUserId?: number | null): Promise<User[]> {
+  if (!stopIds.length) return [];
+  const list = await db.query.users.findMany({ where: and(inArray(users.homeStopId, stopIds), eq(users.status, "active"), eq(users.role, "user")) });
+  return list.filter((u) => u.id !== exceptUserId);
 }
 
 /** Retourne true la première fois qu'on voit cette clé (évite les alertes en double) */

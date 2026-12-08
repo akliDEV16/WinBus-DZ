@@ -1,7 +1,8 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { announcements, favorites, users } from "@/lib/db/schema";
+import { announcements, users } from "@/lib/db/schema";
+import { liveSnapshot } from "@/lib/data";
 import { fail, ok, readJson } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
 import { notifyUsers } from "@/lib/notify";
@@ -26,8 +27,10 @@ export async function POST(request: Request) {
   if (body.everyone) {
     recipients = await db.query.users.findMany({ where: and(eq(users.status, "active"), ne(users.role, "admin")) });
   } else {
-    const ids = [...new Set((await db.select({ userId: favorites.userId }).from(favorites).where(inArray(favorites.lineId, body.lineIds))).map((f) => f.userId))];
-    recipients = ids.length ? await db.query.users.findMany({ where: and(inArray(users.id, ids), eq(users.status, "active")) }) : [];
+    // Voyageurs dont l'arrêt habituel est desservi par les lignes concernées
+    const { network } = await liveSnapshot();
+    const stopIds = [...new Set(network.lines.filter((l) => body.lineIds.includes(l.id)).flatMap((l) => l.stopIds))];
+    recipients = stopIds.length ? await db.query.users.findMany({ where: and(inArray(users.homeStopId, stopIds), eq(users.status, "active")) }) : [];
   }
   await notifyUsers(db, recipients, "announcement", (t) => ({ title: t("notif.announcementTitle", { title: body.title }), body: body.body }), { link: "/espace/notifications", email: Boolean(body.email) });
   return ok({ sent: recipients.length });

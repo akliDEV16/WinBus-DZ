@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { getDb, type Db } from "./db";
-import { confirmations, liveBuses, lines, passages, reports, stops, users } from "./db/schema";
+import { confirmations, liveBuses, lines, reports, stops, users } from "./db/schema";
 import type { Line, LineDelay, Network, Stop } from "./network";
 import { realBuses, simulatedBuses, type BusPosition } from "./network";
 import { HISTORY_DAYS, currentLineStates, learnDelayProfiles, type DelayReport, type LineForecast, type LiveLineState } from "./delays";
@@ -145,15 +145,3 @@ export async function recentReports(limit = 20, lineId?: string) {
   }));
 }
 export type RecentReport = Awaited<ReturnType<typeof recentReports>>[number];
-
-/** Derniers passages détectés par un capteur à cet arrêt (2 dernières heures) */
-export async function recentPassages(stopId: string) {
-  const db = await getDb();
-  return db
-    .select({ id: passages.id, lineId: passages.lineId, observedDelay: passages.observedDelay, createdAt: passages.createdAt })
-    .from(passages)
-    .where(and(eq(passages.stopId, stopId), gte(passages.createdAt, Date.now() - 2 * 60 * MINUTE)))
-    .orderBy(desc(passages.createdAt))
-    .limit(3);
-}
-export type RecentPassage = Awaited<ReturnType<typeof recentPassages>>[number];

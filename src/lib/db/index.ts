@@ -4,6 +4,7 @@ import { createClient, type Client } from "@libsql/client";
 import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 import { ensureAdmin, ensureNetwork, seedDemoData } from "./seed";
+import { ensureGeo } from "./seed-geo";
 
 export type Db = LibSQLDatabase<typeof schema>;
 
@@ -41,25 +42,6 @@ const DDL = [
     created_at INTEGER NOT NULL
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS users_email_idx ON users (email)`,
-  `CREATE TABLE IF NOT EXISTS sensors (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    stop_id TEXT NOT NULL,
-    token_hash TEXT NOT NULL,
-    last_seen_at INTEGER,
-    created_at INTEGER NOT NULL
-  )`,
-  `CREATE TABLE IF NOT EXISTS passages (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    sensor_id INTEGER NOT NULL,
-    stop_id TEXT NOT NULL,
-    line_id TEXT NOT NULL,
-    direction INTEGER,
-    bus_tag TEXT,
-    observed_delay INTEGER,
-    created_at INTEGER NOT NULL
-  )`,
-  `CREATE INDEX IF NOT EXISTS passages_stop_idx ON passages (stop_id, created_at)`,
   `CREATE TABLE IF NOT EXISTS codes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT NOT NULL,
@@ -185,6 +167,39 @@ const DDL = [
     created_at INTEGER NOT NULL
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS sent_alerts_key_idx ON sent_alerts (key)`,
+  `CREATE TABLE IF NOT EXISTS wilayas (id INTEGER PRIMARY KEY, name_fr TEXT NOT NULL, name_ar TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS dairas (id INTEGER PRIMARY KEY AUTOINCREMENT, wilaya_id INTEGER NOT NULL, name TEXT NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS dairas_unique_idx ON dairas (wilaya_id, name)`,
+  `CREATE TABLE IF NOT EXISTS communes (id INTEGER PRIMARY KEY AUTOINCREMENT, wilaya_id INTEGER NOT NULL, daira_id INTEGER, name TEXT NOT NULL, lat REAL, lng REAL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS communes_unique_idx ON communes (wilaya_id, name)`,
+  `CREATE TABLE IF NOT EXISTS routes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    origin_commune_id INTEGER NOT NULL,
+    dest_commune_id INTEGER NOT NULL,
+    via TEXT NOT NULL DEFAULT '[]',
+    price_da INTEGER NOT NULL,
+    duration_min INTEGER NOT NULL,
+    seats INTEGER NOT NULL,
+    departures TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS trips (id INTEGER PRIMARY KEY AUTOINCREMENT, route_id INTEGER NOT NULL, direction INTEGER NOT NULL, depart_at INTEGER NOT NULL, seats INTEGER NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS trips_unique_idx ON trips (route_id, direction, depart_at)`,
+  `CREATE TABLE IF NOT EXISTS driver_assignments (id INTEGER PRIMARY KEY AUTOINCREMENT, driver_id INTEGER NOT NULL, route_id INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, assigned_at INTEGER NOT NULL, assigned_by INTEGER)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS driver_one_active_idx ON driver_assignments (driver_id) WHERE active = 1`,
+  `CREATE TABLE IF NOT EXISTS reservations (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL, user_id INTEGER NOT NULL, trip_id INTEGER NOT NULL, seats INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'confirmed', created_at INTEGER NOT NULL, cancelled_at INTEGER)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS reservations_code_idx ON reservations (code)`,
+  `CREATE INDEX IF NOT EXISTS reservations_user_idx ON reservations (user_id)`,
+  `CREATE TABLE IF NOT EXISTS tickets (id INTEGER PRIMARY KEY AUTOINCREMENT, reservation_id INTEGER NOT NULL, code TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'valid', used_at INTEGER, used_by INTEGER, created_at INTEGER NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS tickets_code_idx ON tickets (code)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS tickets_reservation_idx ON tickets (reservation_id)`,
+  `CREATE TABLE IF NOT EXISTS qr_validations (id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id INTEGER, driver_id INTEGER NOT NULL, result TEXT NOT NULL, created_at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS qr_driver_idx ON qr_validations (driver_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS route_reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, route_id INTEGER NOT NULL, user_id INTEGER NOT NULL, reservation_id INTEGER NOT NULL, rating INTEGER NOT NULL, comment TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS route_reviews_res_idx ON route_reviews (reservation_id)`,
 ];
 
 const globalForDb = globalThis as unknown as { winbusDb?: Promise<Db>; winbusClient?: Client };
@@ -206,6 +221,7 @@ async function init(): Promise<Db> {
   const db = drizzle(client, { schema });
   await ensureAdmin(db);
   await ensureNetwork(db);
+  await ensureGeo(db);
   if (process.env.DEMO_DATA !== "false") await seedDemoData(db);
   return db;
 }

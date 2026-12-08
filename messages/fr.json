@@ -61,13 +61,17 @@
     "profile": "Profil",
     "notifications": "Notifications",
     "report": "Signaler",
-    "myLines": "Mes lignes",
     "assistant": "Assistant IA",
     "driver": "Mode chauffeur",
     "stopBoard": "Écran d'arrêt",
     "mainMenu": "Navigation principale",
     "spaceMenu": "Menu de mon espace",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "book": "Réserver",
+    "myTrips": "Mes réservations",
+    "scanner": "Scanner",
+    "history": "Historique",
+    "driverHome": "Ma ligne"
   },
   "status": {
     "on_time": "À l'heure",
@@ -171,10 +175,7 @@
     "updated": "Mise à jour automatique toutes les 10 secondes",
     "qrHint": "Scannez ce code à l'arrêt pour voir les passages en direct, sans installer d'application.",
     "fullscreen": "Plein écran",
-    "notFound": "Arrêt introuvable.",
-    "sensorTitle": "Capteur en gare",
-    "sensorPassage": "Ligne {line} détectée à {time} · {delay}",
-    "sensorOnTime": "à l'heure"
+    "notFound": "Arrêt introuvable."
   },
   "report": {
     "title": "Signaler un problème",
@@ -207,28 +208,23 @@
     "driverBadge": "Chauffeur",
     "voted": "Merci pour votre avis !"
   },
-  "myLines": {
-    "title": "Mes lignes",
-    "subtitle": "Les lignes que vous suivez et leur état en direct.",
-    "empty": "Vous ne suivez aucune ligne pour l'instant.",
-    "add": "Suivre une ligne",
-    "unfollow": "Ne plus suivre",
-    "homeStop": "Mon arrêt habituel",
-    "setHomeStop": "Choisir mon arrêt habituel",
-    "nextAtHome": "Prochains passages à {stop}"
-  },
   "dashboard": {
     "hello": "Bonjour {name} 👋",
     "subtitle": "Voici l'état de vos lignes en ce moment.",
     "quickActions": "Actions rapides",
-    "alerts": "Alertes sur mes lignes",
-    "noAlerts": "Tout roule : aucune alerte sur vos lignes.",
+    "alerts": "Alertes près de chez moi",
+    "noAlerts": "Tout roule : aucune alerte sur les lignes de votre arrêt.",
     "networkNow": "Le réseau en ce moment",
     "busesNow": "Bus en circulation",
     "reportsToday": "Signalements aujourd'hui",
     "linesDelayed": "Lignes en retard",
     "driverCta": "Vous êtes chauffeur ? Activez le mode chauffeur pour partager la position de votre bus.",
-    "pendingDriver": "Votre demande de compte chauffeur est en attente de validation par l'administrateur."
+    "pendingDriver": "Votre demande de compte chauffeur est en attente de validation par l'administrateur.",
+    "nextTrip": "Mon prochain voyage",
+    "noTrip": "Aucun voyage prévu pour le moment.",
+    "homeStop": "Mon arrêt habituel",
+    "setHomeStop": "Choisir mon arrêt habituel",
+    "nextAtHome": "Prochains passages à {stop}"
   },
   "assistant": {
     "title": "Assistant IA",
@@ -273,7 +269,35 @@
     "geoDenied": "Autorisez la localisation pour partager la position du bus.",
     "notDriver": "Cette page est réservée aux chauffeurs validés par l'administrateur.",
     "keepOpen": "Gardez cette page ouverte pendant le service.",
-    "sends": "{count, plural, one {# position envoyée} other {# positions envoyées}}"
+    "sends": "{count, plural, one {# position envoyée} other {# positions envoyées}}",
+    "dashTitle": "Espace chauffeur",
+    "assigned": "Ma ligne affectée",
+    "noAssignment": "Aucune ligne ne vous est encore affectée. L'administrateur doit vous en affecter une.",
+    "lockedLine": "Seul l'administrateur peut modifier votre affectation.",
+    "todayTrips": "Départs d'aujourd'hui",
+    "noTripsToday": "Plus aucun départ aujourd'hui.",
+    "booked": "{count, plural, =0 {Aucune place réservée} one {# place réservée} other {# places réservées}}",
+    "validatedToday": "Billets validés aujourd'hui",
+    "scanTitle": "Scanner un billet",
+    "scanHint": "Placez le QR code du billet du voyageur devant la caméra.",
+    "startCamera": "Activer la caméra",
+    "stopCamera": "Arrêter la caméra",
+    "manual": "Ou saisissez le contenu du QR code",
+    "check": "Vérifier",
+    "validate": "Valider l'embarquement",
+    "ready": "Billet valide – vérifiez l'identité puis validez l'embarquement",
+    "validated": "Billet valide – Embarquement autorisé",
+    "already_used": "Billet déjà utilisé",
+    "invalid": "Billet invalide – Embarquement refusé",
+    "wrong_line": "Billet d'une autre ligne – Embarquement refusé",
+    "cancelled": "Billet annulé – Embarquement refusé",
+    "expired": "Billet expiré – Embarquement refusé",
+    "scanNext": "Scanner le billet suivant",
+    "cameraError": "Caméra indisponible : autorisez l'accès à la caméra ou saisissez le code.",
+    "historyTitle": "Historique des contrôles",
+    "historyEmpty": "Aucun contrôle pour l'instant.",
+    "gpsTitle": "Partager ma position GPS",
+    "gpsHint": "Les voyageurs qui ont un billet suivent votre car en direct depuis leur billet."
   },
   "notifications": {
     "title": "Notifications",
@@ -326,7 +350,7 @@
     "loginTitle": "Connexion",
     "loginSubtitle": "Retrouvez vos lignes, vos alertes et l'assistant IA.",
     "signupTitle": "Créer un compte",
-    "signupSubtitle": "Gratuit. Un code de vérification vous sera envoyé par e-mail.",
+    "signupSubtitle": "Gratuit et immédiat pour les voyageurs. Un code de vérification vous sera envoyé par e-mail.",
     "name": "Nom complet",
     "email": "Adresse e-mail",
     "password": "Mot de passe",
@@ -351,7 +375,7 @@
     "codeSent": "Un nouveau code a été envoyé.",
     "demoCode": "Mode démo (e-mail non configuré) : votre code est {code}",
     "pendingTitle": "Compte en attente de validation",
-    "pendingText": "Votre e-mail est vérifié ✅. Un administrateur va valider votre compte : vous recevrez un e-mail dès que c'est fait.",
+    "pendingText": "Votre e-mail est vérifié ✅. Votre compte chauffeur doit être validé par l'administrateur, qui vous affectera une ligne : vous recevrez un e-mail dès que c'est fait.",
     "pendingCheck": "Vérifier à nouveau",
     "refusedTitle": "Compte refusé",
     "refusedText": "Votre demande a été refusée. Motif : {reason}",
@@ -393,7 +417,13 @@
     "not_driver": "Réservé aux chauffeurs validés.",
     "unknown_line": "Ligne inconnue.",
     "already_reviewed": "Vous avez déjà laissé un avis.",
-    "wrong_password": "Mot de passe actuel incorrect."
+    "wrong_password": "Mot de passe actuel incorrect.",
+    "no_seats": "Plus assez de places sur ce départ.",
+    "too_late": "Ce départ n'est plus réservable ou modifiable.",
+    "invalid_trip": "Ce départ n'existe pas.",
+    "too_early": "Vous pourrez donner votre avis après le voyage.",
+    "no_assignment": "Aucune ligne ne vous est affectée.",
+    "in_use": "Impossible : élément utilisé par un trajet."
   },
   "contact": {
     "title": "Contactez-nous",
@@ -503,7 +533,9 @@
       "announcements": "Annonces",
       "messages": "Messages",
       "reviews": "Avis",
-      "sensors": "Capteurs"
+      "geo": "Géographie",
+      "routes": "Trajets",
+      "bookings": "Réservations"
     },
     "logout": "Déconnexion",
     "backToSite": "Voir le site",
@@ -629,24 +661,67 @@
       "approved": "Publié",
       "rejected": "Rejeté"
     },
-    "sensorsTitle": "Capteurs en gare",
-    "sensorsSubtitle": "Boîtiers ESP32 + lecteur RFID : chaque passage réel de bus corrige automatiquement les temps d'arrivée.",
-    "sensorHowTitle": "Comment ça marche ?",
-    "sensorHowText": "Un badge RFID est collé dans chaque bus. À l'arrêt en gare, le lecteur le détecte et envoie la ligne au serveur, qui compare l'heure réelle à l'heure prévue. Un retard mesuré de 2 minutes ou plus devient un signalement certifié (poids maximal) et alerte les voyageurs de la ligne. Le code du boîtier est dans le dossier iot/ du dépôt GitHub.",
-    "sensorLastSeen": "Dernier passage à {date}",
-    "sensorNever": "Aucun passage pour l'instant",
-    "sensorDelay": "Retard simulé : {minutes} min",
-    "sensorSimulate": "Simuler un passage",
-    "sensorSimulated": "Passage enregistré (retard mesuré : {minutes} min).",
-    "sensorOnTime": "à l'heure",
-    "sensorName": "Nom du capteur",
-    "sensorStop": "Arrêt / gare",
-    "sensorAdd": "Ajouter un capteur",
-    "sensorTokenOnce": "Jeton secret du capteur « {name} » : copiez-le maintenant dans le code de l'ESP32, il ne sera plus jamais affiché.",
     "summaryTitle": "Résumé intelligent",
     "summaryHint": "Rédigé par l'IA à partir du rapport, lu à voix haute et ajouté au PDF.",
     "summaryLang": "Langue du résumé",
-    "summaryButton": "Générer le résumé"
+    "summaryButton": "Générer le résumé",
+    "geoTitle": "Gestion géographique",
+    "geoSubtitle": "58 wilayas, daïras et communes. Ajoutez, corrigez ou supprimez les données.",
+    "wilaya": "Wilaya",
+    "wilayaCode": "Code",
+    "wilayaFr": "Nom (français)",
+    "wilayaAr": "Nom (arabe)",
+    "addWilaya": "Ajouter la wilaya",
+    "saveWilaya": "Enregistrer",
+    "deleteWilaya": "Supprimer la wilaya",
+    "dairaName": "Nouvelle daïra",
+    "addDaira": "Ajouter la daïra",
+    "communeName": "Nouvelle commune",
+    "addCommune": "Ajouter la commune",
+    "noDaira": "Sans daïra",
+    "inUse": "Impossible : élément utilisé par un trajet.",
+    "saved": "Enregistré.",
+    "deleted": "Supprimé.",
+    "communesCount": "{count, plural, one {# commune} other {# communes}}",
+    "dairasCount": "{count, plural, one {# daïra} other {# daïras}}",
+    "routesTitle": "Gestion des trajets",
+    "routesSubtitle": "Créez les trajets locaux et interwilayas : horaires, prix, places. Chaque trajet est desservi dans les deux sens.",
+    "newRoute": "Nouveau trajet",
+    "routeCode": "Code",
+    "kind": "Type",
+    "origin": "Départ",
+    "destination": "Arrivée",
+    "price": "Prix (DA)",
+    "durationMin": "Durée (min)",
+    "capacity": "Places par départ",
+    "departuresLabel": "Horaires (HH:MM, séparés par des virgules)",
+    "viaLabel": "Villes traversées (séparées par des virgules)",
+    "createRoute": "Créer le trajet",
+    "routeSaved": "Trajet enregistré.",
+    "deactivate": "Désactiver",
+    "activate": "Activer",
+    "inactive": "Inactif",
+    "drivers": "Chauffeur(s)",
+    "bookingsTitle": "Gestion des réservations",
+    "bookingsSubtitle": "Toutes les réservations et l'état des billets.",
+    "ticketFilter": {
+      "all": "Tous",
+      "valid": "Non utilisés",
+      "used": "Validés",
+      "cancelled": "Annulés"
+    },
+    "noBookings": "Aucune réservation.",
+    "bstats": {
+      "reservations": "Réservations",
+      "validated": "Billets validés",
+      "unused": "Billets non utilisés",
+      "revenue": "Recettes (DA)",
+      "routes": "Trajets actifs"
+    },
+    "assignRoute": "Affecter une ligne",
+    "currentRoute": "Ligne affectée : {code}",
+    "noRoute": "Aucune ligne affectée",
+    "chooseRoute": "Ligne à affecter"
   },
   "landing": {
     "badge": "Hackathon WEBLINE · La technologie au service de la société",
@@ -696,26 +771,26 @@
     "solutionTitle": "Voir, planifier, prévenir",
     "steps": [
       {
-        "title": "Je vois mon bus",
-        "text": "Carte en direct de toutes les lignes, prochains passages à chaque arrêt, écran d'arrêt accessible par QR code."
+        "title": "Je trouve mon trajet",
+        "text": "Wilaya, commune, destination, date : les trajets locaux et interwilayas s'affichent automatiquement."
       },
       {
-        "title": "Je planifie mon trajet",
-        "text": "L'algorithme de Dijkstra calcule le trajet le plus rapide, correspondances et marche comprises, retards inclus."
+        "title": "Je réserve et j'embarque",
+        "text": "Billet électronique avec QR code sécurisé, scanné par le chauffeur : impossible de l'utiliser deux fois."
       },
       {
-        "title": "Je préviens les autres",
-        "text": "Un signalement (retard, bus bondé, panne) alerte instantanément tous les voyageurs de la ligne."
+        "title": "Je suis et je préviens",
+        "text": "Car en direct, carte des bus urbains, signalements et alertes pour tous les voyageurs."
       }
     ],
     "gpsKicker": "L'innovation",
-    "gpsTitle": "Le téléphone du chauffeur devient le GPS du bus",
-    "gpsText": "Pas besoin d'acheter des balises GPS : le chauffeur ou le receveur active le mode chauffeur, et son bus apparaît en temps réel sur la carte de tous les voyageurs. Coût : 0 DA.",
+    "gpsTitle": "Le téléphone du chauffeur devient le GPS du car",
+    "gpsText": "Pas besoin de boîtier ni de balise : le chauffeur active le partage GPS, et chaque voyageur suit son car en direct depuis son billet. Coût : 0 DA.",
     "gpsPoints": [
       "Comptes chauffeurs validés par l'administrateur",
+      "Une seule ligne par chauffeur, affectée par l'admin",
       "Position envoyée toutes les 5 secondes",
-      "Bus « GPS réel » distingués des bus simulés",
-      "Signalement de panne en un geste"
+      "« Où est mon car ? » directement sur le billet"
     ],
     "aiKicker": "Intelligence artificielle",
     "aiTitle": "Une IA utile, pas décorative",
@@ -785,34 +860,34 @@
     "tryIt": "Essayer maintenant",
     "chapters": [
       {
-        "title": "La carte en direct",
-        "text": "Ouvrez la carte : toutes les lignes de Tizi Ouzou s'affichent, et les bus avancent en temps réel. Touchez un arrêt pour voir les prochains passages, avec les retards signalés ou prévus par l'intelligence artificielle.",
+        "title": "Réserver un voyage",
+        "text": "Choisissez la wilaya, la commune de départ, la destination, la date et le nombre de places. WinBus DZ trouve automatiquement les trajets disponibles, avec les places restantes et le prix.",
+        "href": "/voyages"
+      },
+      {
+        "title": "Le billet électronique",
+        "text": "Après la réservation, le billet s'affiche avec un QR code unique et sécurisé, le nom du voyageur, le trajet, la date et le numéro de réservation. Il est aussi dans Mes réservations.",
+        "href": "/espace/reservations"
+      },
+      {
+        "title": "Le scanner du chauffeur",
+        "text": "À l'embarquement, le chauffeur scanne le QR code avec la caméra de son téléphone. Le serveur vérifie le billet et le valide en une seule opération : un billet ne passe jamais deux fois.",
+        "href": "/espace/chauffeur/scanner"
+      },
+      {
+        "title": "Où est mon car ?",
+        "text": "Le chauffeur partage sa position GPS : depuis son billet, le voyageur voit où se trouve son car en temps réel.",
+        "href": "/espace/reservations"
+      },
+      {
+        "title": "La carte des bus urbains",
+        "text": "À Tizi Ouzou, la carte montre toutes les lignes urbaines et les bus en mouvement, avec les retards signalés par les voyageurs ou prévus par l'intelligence artificielle.",
         "href": "/carte"
       },
       {
-        "title": "L'itinéraire intelligent",
-        "text": "Choisissez votre départ et votre destination. L'algorithme de Dijkstra calcule le trajet le plus rapide, avec les correspondances, la marche et l'heure du prochain bus.",
-        "href": "/itineraire?depart=bastos&arrivee=redjaouna"
-      },
-      {
-        "title": "Le signalement",
-        "text": "Un bus en retard, bondé ou en panne ? Signalez-le en deux gestes, ou simplement à la voix. Les voyageurs de la ligne sont prévenus immédiatement.",
-        "href": "/espace/signaler"
-      },
-      {
         "title": "L'assistant vocal",
-        "text": "Posez votre question à voix haute, même en darija. L'assistant calcule l'itinéraire et vous répond à voix haute.",
+        "text": "Posez votre question à voix haute, même en darija. L'assistant calcule l'itinéraire et vous répond par écrit ou à voix haute.",
         "href": "/espace/assistant"
-      },
-      {
-        "title": "Le mode chauffeur",
-        "text": "Le chauffeur active le mode chauffeur : le GPS de son téléphone fait apparaître le vrai bus sur la carte de tous les voyageurs.",
-        "href": "/espace/chauffeur"
-      },
-      {
-        "title": "L'écran d'arrêt et le QR code",
-        "text": "Chaque arrêt a son QR code. Un scan suffit pour voir les passages en direct, sans rien installer.",
-        "href": "/arret/bastos"
       }
     ],
     "impactKicker": "Impact et suite",
@@ -834,7 +909,7 @@
     "roadmap": [
       {
         "when": "Phase 1",
-        "text": "Pilote à Tizi Ouzou : chauffeurs volontaires, un capteur à la gare de Bouhinoun, ligne universitaire de l'UMMTO."
+        "text": "Pilote à Tizi Ouzou : chauffeurs volontaires avec GPS sur téléphone, réservation des lignes Tizi Ouzou ↔ Alger, ligne universitaire de l'UMMTO."
       },
       {
         "when": "Phase 2",
@@ -845,7 +920,7 @@
         "text": "Extension aux fourgons privés et aux autres wilayas, données ouvertes pour les chercheurs."
       }
     ],
-    "modelNote": "Modèle B2G : gratuit pour les citoyens ; licence annuelle pour la wilaya, la direction des transports et les opérateurs (tableau de bord, rapports, capteurs, données). Aucune publicité, aucune revente de données.",
+    "modelNote": "Modèle B2G : gratuit pour les citoyens ; licence annuelle pour la wilaya, la direction des transports et les opérateurs (tableau de bord, rapports, réservations, données). Aucune publicité, aucune revente de données.",
     "faqKicker": "Questions fréquentes",
     "faqTitle": "Vous vous demandez…",
     "faq": [
@@ -883,15 +958,6 @@
     "ctaTitle": "Prêt à ne plus attendre pour rien ?",
     "ctaText": "Scannez le QR code pour ouvrir WinBus DZ sur votre téléphone, ou créez votre compte gratuit.",
     "qrAlt": "QR code vers WinBus DZ",
-    "sensorKicker": "Internet des objets",
-    "sensorTitle": "Un capteur en gare qui voit passer les bus",
-    "sensorText": "Un boîtier ESP32 avec lecteur RFID installé à la gare détecte le badge de chaque bus qui arrive. Le serveur compare l'heure réelle à l'heure prévue : le retard mesuré corrige aussitôt les temps d'arrivée de toute la ligne.",
-    "sensorPoints": [
-      "Coût du boîtier : quelques milliers de dinars",
-      "Signalement certifié : poids maximal dans le modèle de retards",
-      "Alerte automatique des voyageurs de la ligne",
-      "Fonctionne avec les badges RFID déjà utilisés dans les transports"
-    ],
     "b2gKicker": "Pour les institutions",
     "b2gTitle": "Une offre B2G pour la wilaya et les opérateurs",
     "b2gLead": "Les citoyens utilisent WinBus DZ gratuitement. Les institutions disposent d'outils de pilotage du réseau.",
@@ -905,8 +971,8 @@
         "text": "Rapport chiffré puis résumé IA en français, en arabe ou en anglais, exportable en PDF et CSV."
       },
       {
-        "title": "Capteurs en gare",
-        "text": "Installation et supervision des boîtiers ESP32 + RFID dans les gares et arrêts principaux."
+        "title": "Billetterie et contrôle",
+        "text": "Réservations, billets QR et contrôle à l'embarquement : chiffres en temps réel pour l'opérateur et la direction des transports."
       },
       {
         "title": "Données et annonces",
@@ -943,7 +1009,16 @@
         "q": "Qui finance le service ?",
         "a": "Les citoyens ne paient rien. Le service est financé par une licence institutionnelle (B2G) : wilaya, direction des transports, opérateurs."
       }
-    ]
+    ],
+    "bookKicker": "Réservation",
+    "bookTitle": "Réservez votre place, montez avec votre QR code",
+    "bookText": "Locaux ou interwilayas : choisissez départ, destination et date, réservez, puis présentez votre billet électronique. Le chauffeur le scanne avec son téléphone : un billet ne peut jamais servir deux fois.",
+    "bookCta": "Réserver un voyage",
+    "rateTitle": "Notez WinBus DZ",
+    "rateText": "Votre avis aide toute la communauté. Il sera publié après vérification.",
+    "rateLogin": "Connectez-vous pour noter l'application",
+    "tripReviews": "Avis sur les trajets",
+    "tripReviewsEmpty": "Les avis des voyageurs sur les trajets apparaîtront ici après leurs premiers voyages."
   },
   "privacy": {
     "title": "Politique de confidentialité",
@@ -978,5 +1053,78 @@
         "text": "Avant toute mise en service auprès du public, le traitement sera déclaré à l'Autorité nationale de protection des données à caractère personnel (ANPDP) et un délégué à la protection des données sera désigné."
       }
     ]
+  },
+  "booking": {
+    "title": "Réserver un voyage",
+    "subtitle": "Choisissez votre départ et votre destination : WinBus DZ trouve automatiquement les trajets disponibles.",
+    "fromWilaya": "Wilaya de départ",
+    "fromCommune": "Commune de départ",
+    "toWilaya": "Wilaya d'arrivée",
+    "toCommune": "Commune d'arrivée",
+    "date": "Date du voyage",
+    "seats": "Nombre de places",
+    "search": "Rechercher les trajets",
+    "searching": "Recherche…",
+    "results": "{count, plural, =0 {Aucun trajet} one {# trajet trouvé} other {# trajets trouvés}}",
+    "noResults": "Aucun trajet ne relie ces deux communes à cette date. Essayez une autre date ou une commune voisine.",
+    "local": "Local",
+    "interwilaya": "Interwilayas",
+    "via": "Via {cities}",
+    "seatsLeft": "{count, plural, one {# place restante} other {# places restantes}}",
+    "full": "Complet",
+    "perSeat": "{price} DA / place",
+    "total": "Total : {price} DA",
+    "book": "Réserver",
+    "loginToBook": "Connectez-vous pour réserver",
+    "rating": "{value} / 5 · {count, plural, one {# avis} other {# avis}}",
+    "noRating": "Pas encore d'avis",
+    "duration": "{duration}",
+    "selectCommune": "Choisir une commune",
+    "daira": "Daïra de {name}",
+    "success": "Réservation confirmée ! Votre billet électronique est prêt.",
+    "notifTitle": "Réservation {code} confirmée",
+    "notifBody": "Voyage {from} → {to} : votre billet électronique est prêt.",
+    "demoNote": "Tarifs et horaires indicatifs de démonstration. Les trajets fonctionnent dans les deux sens.",
+    "onlyPassengers": "La réservation est réservée aux comptes voyageurs.",
+    "popular": "Trajets populaires"
+  },
+  "tickets": {
+    "title": "Mes réservations",
+    "subtitle": "Vos billets actifs et l'historique de vos voyages.",
+    "active": "Billets actifs",
+    "history": "Historique",
+    "empty": "Aucune réservation pour l'instant.",
+    "bookNow": "Réserver un voyage",
+    "ticket": "Billet électronique",
+    "reservationNo": "N° de réservation",
+    "ticketNo": "N° de billet",
+    "passenger": "Voyageur",
+    "from": "Départ",
+    "to": "Destination",
+    "date": "Date",
+    "time": "Heure",
+    "seats": "Places",
+    "status": "Statut",
+    "price": "Prix",
+    "statusValid": "Valide",
+    "statusUsed": "Utilisé",
+    "statusCancelled": "Annulé",
+    "statusExpired": "Expiré",
+    "showQr": "Présentez ce QR code au chauffeur à l'embarquement.",
+    "cancel": "Annuler la réservation",
+    "confirmCancel": "Oui, annuler",
+    "cancelled": "Réservation annulée.",
+    "where": "Où est mon car ?",
+    "whereNone": "Le chauffeur n'a pas encore partagé sa position GPS.",
+    "whereUpdated": "Position GPS reçue {time}",
+    "review": "Votre avis sur ce trajet",
+    "reviewPlaceholder": "Ponctualité, confort, conduite…",
+    "reviewSend": "Publier mon avis",
+    "reviewDone": "Merci pour votre avis !",
+    "reviewed": "Avis envoyé",
+    "open": "Voir le billet",
+    "print": "Imprimer le billet",
+    "route": "Trajet {code}",
+    "usedAt": "Validé le {date}"
   }
 }
