@@ -24,16 +24,17 @@
 | **Écran d'arrêt + QR code** | Chaque arrêt a un QR code : passages en direct sans rien installer. |
 | **Assistant IA avec de vrais outils** | Le modèle de langage appelle Dijkstra, les horaires et l'état des lignes : il n'invente rien. |
 | **Rapport intelligent** | Pour la Direction des transports : rapport chiffré, puis résumé rédigé par l'IA dans la langue choisie (FR / EN / AR), lu à voix haute, export PDF (avec graphique) et CSV. |
-| **Capteur en gare (IoT)** | Boîtier ESP32 + lecteur RFID (code dans `iot/`) : chaque passage réel de bus mesure le retard et corrige les temps d'arrivée de toute la ligne. |
+| **Réservation + billet QR infalsifiable** | Trajets locaux (21 daïras de Tizi Ouzou) et interwilayas (58 wilayas). Billet électronique avec QR signé HMAC-SHA256 ; le chauffeur le scanne avec la caméra de son téléphone ; validation **atomique côté serveur** : un billet ne passe jamais deux fois, même avec 5 scans simultanés. |
+| **« Où est mon car ? »** | Depuis son billet, le voyageur voit la position GPS en direct du chauffeur affecté à sa ligne. |
 | **Conformité loi 18-07** | Consentement explicite, téléchargement et suppression des données, politique de confidentialité, hébergement souverain prévu (transfert à l'étranger soumis à l'ANPDP). |
 | **Carte souveraine** | OpenStreetMap (pas de Google Maps), fond de carte configurable (`NEXT_PUBLIC_TILE_URL`) pour un serveur hébergé en Algérie. |
 
 ## 🧩 Fonctionnalités
 
-**Public (sans compte)** : accueil animé, carte en direct, itinéraire, lignes et prévisions, écran d'arrêt, contact, avis, démo guidée avec voix.
-**Voyageur** : inscription avec code e-mail à 6 chiffres, validation par l'admin, mot de passe oublié, tableau de bord, signalement (formulaire + voix), mes lignes suivies, assistant IA écrit et vocal, notifications (in-app, push, e-mail), profil.
-**Chauffeur** (validé par l'admin) : mode chauffeur GPS, bus plein / places disponibles, signalement de panne.
-**Administrateur** (adresse secrète + double authentification) : statistiques, alertes réseau, validation / refus (avec motif envoyé par e-mail) / suspension des comptes, attribution des lignes aux chauffeurs, modération des signalements et des avis, édition des lignes, ajout d'arrêts sur la carte, QR codes imprimables, annonces aux voyageurs, messages de contact, rapport intelligent PDF/CSV, régénération des données de démo.
+**Public (sans compte)** : accueil animé, recherche de voyages, carte en direct des bus urbains, itinéraire, lignes et prévisions, écran d'arrêt, contact, avis, démo guidée avec voix.
+**Voyageur** (accès immédiat après le code e-mail, sans validation admin) : réservation sans choisir de ligne (wilaya → commune → destination → date → places → trajets trouvés automatiquement), billet électronique avec QR code, **Mes réservations** (billets actifs + historique), annulation, « Où est mon car ? », avis et étoiles sur le trajet après le voyage, tableau de bord, signalement (formulaire + voix), assistant IA écrit et vocal, notifications (in-app, push, e-mail), profil, note de l'application.
+**Chauffeur** (compte validé par l'admin, **une seule ligne affectée par l'admin**) : tableau de bord, ligne affectée, départs du jour avec places réservées, **scanner de billets** (caméra), historique des contrôles, partage GPS, car plein, signalement de panne (voyageurs concernés prévenus).
+**Administrateur** (adresse secrète + double authentification) : statistiques de transport (réservations, billets validés / non utilisés, recettes), géographie (wilayas, daïras, communes), trajets locaux et interwilayas (prix, places, horaires), affectation / changement de ligne des chauffeurs, validation / refus / suspension des comptes, réservations et billets, modération des signalements et des avis, édition des lignes urbaines, QR codes d'arrêts, annonces, messages, rapport intelligent PDF/CSV, régénération des données de démo.
 **Partout** : français, anglais, arabe (de droite à gauche), mode clair / sombre, application installable (PWA) et page hors ligne, responsive.
 
 ## 🛠️ Technologies
@@ -85,14 +86,25 @@ Mots de passe chiffrés (bcrypt) · sessions JWT en cookie httpOnly · codes à 
 **Gratuit pour les citoyens**, sans publicité ni revente de données. **Licence annuelle B2G** pour la wilaya, la direction des transports et les opérateurs : tableau de bord temps réel, rapports intelligents, capteurs en gare, annonces et données.
 Feuille de route : pilote à Tizi Ouzou (chauffeurs volontaires, capteur à la gare de Bouhinoun, ligne universitaire) → convention B2G, hébergement en Algérie, déclaration à l'ANPDP → fourgons privés, autres wilayas, données ouvertes.
 
-## 📡 Capteur en gare (ESP32)
+## 🗄️ Base de données
 
-`iot/esp32-capteur-gare/esp32-capteur-gare.ino` : ESP32 + RC522. L'administrateur crée le capteur (page *Capteurs*), copie le jeton dans le code, et le boîtier appelle :
+Tables : `users` (voyageurs, chauffeurs, admins via `role`), `wilayas`, `dairas`, `communes`, `stops`, `routes`, `trips`, `driver_assignments`, `reservations`, `tickets`, `qr_validations`, `route_reviews`, `reviews`, `reports`, … (schéma Drizzle : `src/lib/db/schema.ts`).
+**Migrations** : automatiques au premier démarrage (`src/lib/db/index.ts`, `CREATE TABLE IF NOT EXISTS` + index), données géographiques et trajets insérés par `src/lib/db/seed-geo.ts`.
 
-```bash
-curl -X POST https://<site>/api/capteurs/passage \
-  -H "Authorization: Bearer <jeton>" -H "Content-Type: application/json" \
-  -d '{"lineId":"u","tag":"04A1B2C3"}'
-```
+Contraintes garanties côté serveur :
+- un chauffeur = une seule affectation active (index unique partiel `driver_one_active_idx`) ;
+- une réservation = un trajet ; un billet = un code unique ; places limitées par une insertion conditionnelle ;
+- un QR code ne sert qu'une fois : `UPDATE tickets SET status='used' … WHERE status='valid' AND <ligne du chauffeur> AND <réservation non annulée> RETURNING id` ;
+- un chauffeur ne valide que les billets de sa ligne ; un billet annulé ou falsifié est refusé.
 
-> ⚠️ Les lignes, horaires et bus « simulés » sont des **données de démonstration** clairement signalées dans l'interface. Les bus « GPS réel » proviennent du mode chauffeur.
+## ✅ Tests
+
+Serveur lancé (`npm run build && npm start`), puis `python3 tests/e2e_api.py` : 44 vérifications (inscription voyageur sans validation, chauffeur en attente puis accepté, affectation unique, recherche locale et interwilaya, réservation, QR, scan valide, billet déjà utilisé, QR falsifié, mauvaise ligne, billet annulé, 5 scans simultanés → 1 seul validé, restrictions de rôles, administration).
+
+## 🔑 Comptes de démonstration
+
+| Rôle | Identifiant | Mot de passe |
+|---|---|---|
+| Voyageur | `demo@winbus.dz` | `Demo2026!` |
+| Chauffeur (ligne Tizi Ouzou ↔ Alger) | `chauffeur@winbus.dz` | `Demo2026!` |
+| Administrateur | adresse secrète `ADMIN_PATH`, e-mail `ADMIN_EMAIL`, mot de passe `ADMIN_PASSWORD` (en local : `/gestion-qx7`, `admin@winbus.dz`, `WinBus-Admin-2026!`) | code 2FA par e-mail |
